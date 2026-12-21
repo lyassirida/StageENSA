@@ -1,0 +1,29 @@
+@startuml diagramme_etats_compte_etudiant
+!pragma layout smetana
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 12
+skinparam StateBorderColor #1E3A5F
+skinparam StateBackgroundColor #EFF6FF
+skinparam StateFontColor #0F172A
+skinparam StateFontStyle bold
+skinparam ArrowColor #334155
+
+title StageENSA — États-transitions : Validation d'un compte étudiant
+
+[*] --> EN_ATTENTE : Inscription\n[validé = faux, motif = nul]
+
+EN_ATTENTE --> VALIDEE : Valider\n[coordinateur de filière]
+EN_ATTENTE --> REFUSEE : Refuser\n[motif obligatoire]
+
+REFUSEE --> VALIDEE : Valider\n[motif effacé]
+VALIDEE --> REFUSEE : Refuser\n[motif obligatoire]
+
+note bottom
+  L'état administratif d'activation du compte (actif)
+  est indépendant de l'état de validation d'inscription.
+end note
+@enduml

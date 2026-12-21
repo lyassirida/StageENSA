@@ -1,0 +1,48 @@
+@startuml diagramme_sequence_soutenance_rg43
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 12
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceParticipantBorderColor #1E3A5F
+skinparam SequenceParticipantBackgroundColor #EFF6FF
+skinparam ActorBorderColor #1E3A5F
+skinparam ActorBackgroundColor #EFF6FF
+skinparam ArrowColor #334155
+
+title StageENSA — Séquence : Soutenance PFE, notation et modification
+
+autonumber
+actor "Coordinateur\n(filière)" as COORD
+actor "Enseignant\n(jury)" as ENS
+actor "Entreprise" as ENT
+participant "Service des\nsoutenances" as SVC
+database "Base de\ndonnées" as DB
+
+COORD -> SVC : Planifier la soutenance\n(salle, date, heure, 3 membres du jury)
+SVC -> SVC : Vérifier type PFE, rapport final déposé\net 3 enseignants distincts dont l'encadrant
+SVC -> DB : Vérifier absence de conflit salle / jury (45 min)
+SVC -> DB : Enregistrer la soutenance et son jury
+SVC --> COORD : Soutenance planifiée
+
+ENS -> SVC : Saisir la note du jury
+SVC -> DB : Enregistrer la note du membre
+
+COORD -> SVC : Valider le procès-verbal
+SVC -> DB : Vérifier la filière ; verrouiller les notes
+note right of SVC : Si l'évaluation du tuteur manque,\nla note finale reste en attente.
+
+ENT -> SVC : Déposer l'évaluation du tuteur
+SVC -> DB : Enregistrer l'évaluation
+SVC -> DB : Calculer automatiquement la note finale\n(60 % jury + 40 % tuteur) et la mention
+
+ENS -> SVC : Demander une modification de note\n(motif obligatoire et nouvelle note)
+SVC -> DB : Créer la demande (état En attente)
+
+COORD -> SVC : Traiter la demande (valider / refuser)
+SVC -> DB : Vérifier la filière et journaliser la décision
+SVC -> DB : Si validée : mettre à jour la note\net recalculer la note finale
+SVC --> COORD : Décision enregistrée
+@enduml

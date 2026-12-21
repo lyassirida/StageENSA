@@ -1,0 +1,27 @@
+# Local secrets / environment files
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.yaml
+application-local.properties
+backend/src/main/resources/application-local.*
+
+# Backend
+backend/target/
+backend/uploads/
+backend/uploads-demo/
+*.log
+*.dump
+*.sql.gz
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

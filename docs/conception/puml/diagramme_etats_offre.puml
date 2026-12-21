@@ -1,0 +1,32 @@
+@startuml diagramme_etats_offre
+!pragma layout smetana
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 12
+skinparam StateBorderColor #1E3A5F
+skinparam StateBackgroundColor #EFF6FF
+skinparam StateFontColor #0F172A
+skinparam StateFontStyle bold
+skinparam ArrowColor #334155
+
+title StageENSA — États-transitions : Cycle de vie d'une offre
+
+[*] --> BROUILLON : Créer [entreprise validée]
+
+BROUILLON --> BROUILLON : Modifier tous les champs
+BROUILLON --> EN_ATTENTE : Soumettre [dates valides]
+
+EN_ATTENTE --> PUBLIEE : Valider [coordinateur de filière]
+EN_ATTENTE --> REFUSEE : Refuser [motif obligatoire]
+
+REFUSEE --> BROUILLON : Corriger [entreprise]
+REFUSEE --> EN_ATTENTE : Resoumettre [entreprise]
+
+PUBLIEE --> PUBLIEE : Modifier champs non essentiels\n[notification des candidats]
+PUBLIEE --> CLOTUREE : Clôturer / date limite dépassée /\nplaces atteintes / suppression avec candidatures
+
+CLOTUREE --> [*]
+@enduml

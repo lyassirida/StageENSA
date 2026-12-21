@@ -1,0 +1,15 @@
+# Isolated Demo Profile (stage_ensa_demo ONLY)
+# Activate with: --spring.profiles.active=demo
+# Never targets stage_ensa or stage_ensa_test.
+
+spring:
+  datasource:
+    url: ${DEMO_DB_URL:jdbc:mysql://localhost:3306/stage_ensa_demo?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${DEMO_DB_USER:${DB_USER:root}}
+    password: ${DEMO_DB_PASS:${DB_PASS}}
+
+app:
+  storage:
+    upload-dir: ./uploads-demo
+  demo:
+    password: ${APP_DEMO_PASSWORD:}

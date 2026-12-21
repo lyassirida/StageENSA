@@ -1,0 +1,60 @@
+@startuml diagramme_sequence_authentification
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 12
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceParticipantBorderColor #1E3A5F
+skinparam SequenceParticipantBackgroundColor #EFF6FF
+skinparam ActorBorderColor #1E3A5F
+skinparam ActorBackgroundColor #EFF6FF
+skinparam ArrowColor #334155
+
+title StageENSA — Séquence : Inscription et validation d'un compte étudiant
+
+autonumber
+actor "Étudiant" as E
+participant "Service\nd'authentification" as AUTH
+participant "Contrôleur\nd'accès" as SEC
+participant "Service de\nvalidation" as VAL
+database "Base de\ndonnées" as DB
+participant "Service de\nnotification" as NOTIF
+actor "Coordinateur\n(même filière)" as C
+
+E -> AUTH : Demander l'inscription étudiante
+AUTH -> DB : Vérifier unicité email, numéro étudiant\net année active non clôturée
+AUTH -> DB : Enregistrer étudiant (en attente, actif = vrai)
+AUTH -> NOTIF : Notifier le coordinateur de la filière
+AUTH --> E : Confirmation d'inscription (en attente)
+
+E -> AUTH : Tenter la connexion
+AUTH --> E : Accès refusé (compte en attente)
+
+E -> SEC : Accéder à une ressource protégée\n(jeton éventuel)
+SEC -> DB : Vérifier statut de validation du compte
+SEC --> E : Accès non autorisé
+
+C -> VAL : Consulter les étudiants de sa filière
+VAL -> DB : Charger les étudiants de la filière
+VAL --> C : Liste des étudiants (données filtrées)
+
+alt Refus motivé
+  C -> VAL : Refuser le compte (avec motif obligatoire)
+  VAL -> DB : Vérifier appartenance à la filière et motif
+  VAL -> DB : Mettre à jour (validé = faux, motif enregistré)
+  VAL -> DB : Journaliser la décision de refus
+  VAL -> NOTIF : Notifier l'étudiant avec le motif
+  E -> AUTH : Tenter la connexion
+  AUTH --> E : Accès refusé (motif affiché)
+else Approbation
+  C -> VAL : Valider le compte
+  VAL -> DB : Vérifier appartenance à la filière
+  VAL -> DB : Mettre à jour (validé = vrai, motif effacé)
+  VAL -> DB : Journaliser la décision de validation
+  VAL -> NOTIF : Notifier l'étudiant (compte validé)
+  E -> AUTH : Se connecter
+  AUTH --> E : Session ouverte (jeton d'authentification)
+end
+@enduml

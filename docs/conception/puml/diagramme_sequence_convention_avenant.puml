@@ -1,0 +1,50 @@
+@startuml diagramme_sequence_convention_avenant
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 12
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceParticipantBorderColor #1E3A5F
+skinparam SequenceParticipantBackgroundColor #EFF6FF
+skinparam ActorBorderColor #1E3A5F
+skinparam ActorBackgroundColor #EFF6FF
+skinparam ArrowColor #334155
+
+title StageENSA — Séquence : Convention, signature et avenant
+
+autonumber
+actor "Entreprise" as ENT
+actor "Étudiant" as ETU
+actor "Coordinateur\n(filière)" as COORD
+participant "Service des\nconventions" as CONV
+participant "Gestionnaire de\ndocuments PDF" as PDF
+database "Base de\ndonnées" as DB
+
+ENT -> CONV : Compléter la convention\n(tuteur, sujet, missions, gratification)
+CONV -> DB : Enregistrer et passer à l'état À valider
+CONV --> ENT : Confirmation
+
+COORD -> CONV : Valider la convention
+CONV -> CONV : Vérifier filière et année non clôturée
+CONV -> PDF : Générer la convention PDF numérotée
+PDF --> CONV : Référence du document sécurisé
+CONV -> DB : Passer à l'état Validée et journaliser
+CONV --> COORD : Convention validée (PDF disponible)
+
+ETU -> CONV : Déposer la convention signée (PDF)
+CONV -> PDF : Contrôler format PDF, signature et taille
+CONV -> DB : Passer à l'état Signée
+CONV --> ETU : Convention signée enregistrée
+
+note over ENT,COORD : Une convention signée n'est plus modifiable : tout changement passe par un avenant.
+ENT -> CONV : Soumettre une demande d'avenant
+CONV -> DB : Créer l'avenant (état En attente)
+CONV --> ENT : Avenant enregistré
+
+COORD -> CONV : Valider ou refuser l'avenant\n(motif obligatoire si refus)
+CONV -> CONV : Vérifier la filière du coordinateur
+CONV -> DB : Mettre à jour l'avenant et journaliser
+CONV --> COORD : Décision enregistrée
+@enduml

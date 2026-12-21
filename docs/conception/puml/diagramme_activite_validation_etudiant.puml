@@ -1,0 +1,59 @@
+@startuml diagramme_activite_validation_etudiant
+!pragma layout smetana
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 12
+skinparam ActivityBorderColor #1E3A5F
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityDiamondBorderColor #2563EB
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #334155
+
+title StageENSA — Activité : Inscription et validation d'un compte étudiant
+
+start
+:L'étudiant soumet sa demande d'inscription;
+if (Email unique, numéro unique\net année active non clôturée ?) then (non)
+  :Rejeter l'inscription\navec message explicatif;
+  stop
+else (oui)
+  :Créer le compte étudiant\n(en attente, actif = vrai);
+  :Notifier le coordinateur de la filière;
+  :Confirmer l'enregistrement\n(sans ouvrir de session);
+endif
+
+note right
+  Tant que le compte n'est pas validé :
+  • connexion refusée
+  • accès protégé bloqué
+end note
+
+:Le coordinateur consulte les\ncomptes étudiants de sa filière;
+
+if (Étudiant de sa filière ?) then (non)
+  :Refuser l'accès (isolation par filière);
+  stop
+else (oui)
+  if (Décision du coordinateur ?) then (Approuver)
+    :Marquer le compte comme validé\net effacer tout motif antérieur;
+    :Journaliser la validation;
+    :Notifier l'étudiant;
+    :Autoriser la connexion;
+    stop
+  else (Refuser)
+    if (Motif renseigné ?) then (non)
+      :Exiger un motif obligatoire;
+      stop
+    else (oui)
+      :Marquer comme refusé\net enregistrer le motif;
+      :Journaliser le refus avec motif;
+      :Notifier l'étudiant avec le motif;
+      :Maintenir la connexion bloquée;
+      stop
+    endif
+  endif
+endif
+@enduml

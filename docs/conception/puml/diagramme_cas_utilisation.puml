@@ -1,0 +1,241 @@
+@startuml diagramme_cas_utilisation
+!pragma layout smetana
+left to right direction
+skinparam dpi 120
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 11
+skinparam ArrowColor #334155
+skinparam ArrowThickness 0.9
+skinparam ActorBorderColor #A80036
+skinparam ActorBackgroundColor #FEFECE
+skinparam ActorFontColor #000000
+skinparam ActorFontSize 11
+skinparam UsecaseBorderColor #1F2937
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseFontColor #000000
+skinparam UsecaseFontSize 11
+skinparam RectangleBorderColor #1F2937
+skinparam RectangleBackgroundColor #FFFFFF
+
+title StageENSA - Diagramme global de cas d'utilisation
+
+' Présentation visuelle :
+' - Acteurs principaux à gauche (Étudiant, Entreprise, Enseignant, Coordinateur)
+' - Acteur secondaire à droite (Système) avec bus orthogonal
+' - Sections logiques par rôle et bus central <<include>> vers S'authentifier
+
+' Acteurs principaux (gauche)
+actor "Étudiant" as ETU
+actor "Entreprise" as ENT
+actor "Enseignant" as ENS
+actor "Coordinateur" as COORD
+
+rectangle "StageENSA" {
+  ' === Colonne 1 : Cas d'utilisation principaux ===
+  usecase "Consulter sa convention de stage" as E_CONV
+  usecase "Déposer la convention signée" as E_CONVS
+  usecase "Déposer un rapport" as E_RAP
+  usecase "Consulter le planning de soutenance" as E_PLAN
+  usecase "Consulter sa note finale" as E_NOTE
+  usecase "Consulter ses échéances" as E_ECH
+  usecase "S'inscrire" as E_REG
+  usecase "Gérer son profil" as E_PROF
+  usecase "Consulter les offres de stage" as E_OFF
+  usecase "Postuler à une offre" as E_POST
+  usecase "Suivre ses candidatures" as E_SUIV
+  usecase "Retirer une candidature" as E_RET
+  usecase "Confirmer une candidature acceptée" as E_CONF
+
+  usecase "Organiser des entretiens" as C_ENT
+  usecase "Traiter une candidature" as C_TR
+  usecase "Compléter les informations\nnécessaires à la convention" as C_CONV
+  usecase "Créer un avenant" as C_AV
+  usecase "Commenter les rapports\nd'avancement" as C_COM
+  usecase "Évaluer le stagiaire" as C_EVAL
+  usecase "S'inscrire " as C_REG
+  usecase "Gérer son profil " as C_PROF
+  usecase "Publier une offre de stage" as C_PUB
+  usecase "Modifier une offre" as C_MOD
+  usecase "Supprimer ou clôturer\nune offre (RG14)" as C_SUP
+  usecase "Consulter les candidatures reçues" as C_CR
+  usecase "Consulter les profils des candidats" as C_PC
+
+  usecase "Gérer son profil  " as T_PROF
+  usecase "Consulter les étudiants affectés" as T_ETU
+  usecase "Consulter les rapports d'avancement" as T_RAP
+  usecase "Commenter les rapports d'avancement" as T_COM
+  usecase "Participer aux jurys de soutenance" as T_JUR
+  usecase "Saisir les notes des soutenances" as T_NOTE
+  usecase "Demander la modification\nd'une note" as T_MODNOTE
+
+  usecase "Gérer son profil   " as A_PROF
+  usecase "Affecter les encadrants\npédagogiques aux étudiants" as A_ENC
+  usecase "Constituer les jurys de soutenance" as A_JUR
+  usecase "Planifier les soutenances" as A_PLAN
+  usecase "Valider le procès-verbal" as A_PV
+  usecase "Traiter une demande de\nmodification de note" as A_MODNOTE
+  usecase "Consulter le tableau de bord\net les statistiques" as A_DASH
+  usecase "Exporter les listes" as A_EXP
+  usecase "Consulter le journal des actions" as A_LOG
+  usecase "Créer des comptes enseignants" as A_ENS
+  usecase "Valider ou refuser une demande" as A_VAL
+
+  ' === Colonne 2 : Spécialisations / extensions ===
+  usecase "Déposer les rapports d'avancement" as E_RAP_AV
+  usecase "Déposer le rapport final" as E_RAP_FIN
+  usecase "Rechercher et filtrer les offres" as E_RECH
+  usecase "Accepter une candidature" as C_ACC
+  usecase "Refuser une candidature" as C_REF
+  usecase "Valider ou refuser les comptes\ndes étudiants (filière)" as A_VAL_ETU
+  usecase "Valider ou refuser les comptes\ndes entreprises (global)" as A_VAL_ENT
+  usecase "Valider ou refuser les conventions\nde stage (filière)" as A_VAL_CONV
+  usecase "Valider ou refuser les offres\nde stage (filière)" as A_VAL_OFF
+  usecase "Valider ou refuser les avenants\n(filière)" as A_VAL_AV
+
+  ' === Colonne 3 : Notifications, Authentification & Traitements planifiés ===
+  usecase "Notifier les encadrants lors du dépôt\nd'un rapport d'avancement" as N_AV
+  usecase "Notifier les encadrants lors du dépôt\ndu rapport final" as N_FIN
+  usecase "Notifier l'étudiant lorsqu'une\ncandidature est acceptée" as N_ACC
+  usecase "Notifier l'étudiant lorsqu'une\ncandidature est refusée" as N_REF
+  usecase "S'authentifier" as AUTH
+  usecase "Notifier les étudiants concernés\nlorsqu'une offre est modifiée" as N_MOD
+  usecase "Notifier les étudiants concernés\nlorsqu'une offre est clôturée" as N_SUP
+  usecase "Clôturer les offres expirées" as J_OFF
+  usecase "Expirer les acceptations\nnon confirmées" as J_EXP
+  usecase "Alerter sur les conventions\nnon signées" as J_CONV
+  usecase "Alerter sur les retards\nde rapports" as J_RAP
+}
+
+' Acteur secondaire (droite)
+actor "Système" as SYS <<secondaire>>
+
+' === Associations acteurs principaux ===
+ETU -- E_CONV
+ETU -- E_CONVS
+ETU -- E_RAP
+ETU -- E_PLAN
+ETU -- E_NOTE
+ETU -- E_ECH
+ETU -- E_REG
+ETU -- E_PROF
+ETU -- E_OFF
+ETU -- E_POST
+ETU -- E_SUIV
+ETU -- E_RET
+ETU -- E_CONF
+
+ENT -- C_ENT
+ENT -- C_TR
+ENT -- C_CONV
+ENT -- C_AV
+ENT -- C_COM
+ENT -- C_EVAL
+ENT -- C_REG
+ENT -- C_PROF
+ENT -- C_PUB
+ENT -- C_MOD
+ENT -- C_SUP
+ENT -- C_CR
+ENT -- C_PC
+
+ENS -- T_PROF
+ENS -- T_ETU
+ENS -- T_RAP
+ENS -- T_COM
+ENS -- T_JUR
+ENS -- T_NOTE
+ENS -- T_MODNOTE
+
+COORD -- A_PROF
+COORD -- A_ENC
+COORD -- A_JUR
+COORD -- A_PLAN
+COORD -- A_PV
+COORD -- A_MODNOTE
+COORD -- A_DASH
+COORD -- A_EXP
+COORD -- A_LOG
+COORD -- A_ENS
+COORD -- A_VAL
+
+' === Généralisations ===
+E_RAP <|-- E_RAP_AV
+E_RAP <|-- E_RAP_FIN
+C_TR <|-- C_ACC
+C_TR <|-- C_REF
+A_VAL <|-- A_VAL_ETU
+A_VAL <|-- A_VAL_ENT
+A_VAL <|-- A_VAL_CONV
+A_VAL <|-- A_VAL_OFF
+A_VAL <|-- A_VAL_AV
+
+' === Extension ===
+E_OFF <.. E_RECH : <<extend>>\n(Filtres utilisés)
+
+' === Inclusions (notifications) ===
+E_RAP_AV ..> N_AV : <<include>>
+E_RAP_FIN ..> N_FIN : <<include>>
+C_ACC ..> N_ACC : <<include>>
+C_REF ..> N_REF : <<include>>
+C_MOD ..> N_MOD : <<include>>
+C_SUP ..> N_SUP : <<include>>
+
+' === Inclusions (authentification) ===
+E_CONV ..> AUTH : <<include>>
+E_CONVS ..> AUTH : <<include>>
+E_RAP ..> AUTH : <<include>>
+E_PLAN ..> AUTH : <<include>>
+E_NOTE ..> AUTH : <<include>>
+E_ECH ..> AUTH : <<include>>
+E_PROF ..> AUTH : <<include>>
+E_OFF ..> AUTH : <<include>>
+E_POST ..> AUTH : <<include>>
+E_SUIV ..> AUTH : <<include>>
+E_RET ..> AUTH : <<include>>
+E_CONF ..> AUTH : <<include>>
+C_ENT ..> AUTH : <<include>>
+C_TR ..> AUTH : <<include>>
+C_CONV ..> AUTH : <<include>>
+C_AV ..> AUTH : <<include>>
+C_COM ..> AUTH : <<include>>
+C_EVAL ..> AUTH : <<include>>
+C_PROF ..> AUTH : <<include>>
+C_PUB ..> AUTH : <<include>>
+C_MOD ..> AUTH : <<include>>
+C_SUP ..> AUTH : <<include>>
+C_CR ..> AUTH : <<include>>
+C_PC ..> AUTH : <<include>>
+T_PROF ..> AUTH : <<include>>
+T_ETU ..> AUTH : <<include>>
+T_RAP ..> AUTH : <<include>>
+T_COM ..> AUTH : <<include>>
+T_JUR ..> AUTH : <<include>>
+T_NOTE ..> AUTH : <<include>>
+T_MODNOTE ..> AUTH : <<include>>
+A_PROF ..> AUTH : <<include>>
+A_ENC ..> AUTH : <<include>>
+A_JUR ..> AUTH : <<include>>
+A_PLAN ..> AUTH : <<include>>
+A_PV ..> AUTH : <<include>>
+A_MODNOTE ..> AUTH : <<include>>
+A_DASH ..> AUTH : <<include>>
+A_EXP ..> AUTH : <<include>>
+A_LOG ..> AUTH : <<include>>
+A_ENS ..> AUTH : <<include>>
+A_VAL ..> AUTH : <<include>>
+
+' === Associations acteur secondaire (Système) ===
+N_AV -- SYS
+N_FIN -- SYS
+N_ACC -- SYS
+N_REF -- SYS
+N_MOD -- SYS
+N_SUP -- SYS
+J_OFF -- SYS
+J_EXP -- SYS
+J_CONV -- SYS
+J_RAP -- SYS
+@enduml

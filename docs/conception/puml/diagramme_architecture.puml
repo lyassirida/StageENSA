@@ -1,0 +1,50 @@
+@startuml diagramme_architecture
+!pragma layout smetana
+left to right direction
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam nodesep 22
+skinparam ranksep 50
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 12
+skinparam PackageBorderColor #94A3B8
+skinparam PackageBackgroundColor #F8FAFC
+skinparam ComponentBorderColor #1E3A5F
+skinparam ComponentBackgroundColor #EFF6FF
+skinparam DatabaseBorderColor #0F766E
+skinparam DatabaseBackgroundColor #F0FDFA
+skinparam ArrowColor #334155
+
+title StageENSA — Architecture logicielle en couches
+
+package "Couche Présentation" {
+  [Interface Web\n(Étudiant, Entreprise,\nEnseignant, Coordinateur)] as UI
+}
+
+package "Couche Application" {
+  [Contrôle d'accès &\nAuthentification] as SEC
+  [Contrôleurs d'API\n& Objets de transfert (DTO)] as CTRL
+  [Services métier\n(règles de gestion RG1–RG48)] as SVC
+  [Planificateur automatique\n(alertes, clôtures, expirations)] as SCHED
+  [Génération documentaire\n(PDF, exports tabulaires)] as DOC
+  [Couche d'accès aux données] as DAO
+}
+
+package "Couche Persistance" {
+  database "Base de données\napplicative" as DB
+  database "Base de données\nde tests isolée" as DB_TEST
+  folder "Stockage sécurisé\ndes documents PDF" as FS
+}
+
+UI --> SEC : Requêtes authentifiées
+SEC --> CTRL : Identité, rôle et validation
+CTRL --> SVC
+SVC --> DAO
+SCHED --> SVC
+SVC --> DOC
+DOC --> FS
+DAO --> DB
+DAO ..> DB_TEST : Exécution des tests
+@enduml
