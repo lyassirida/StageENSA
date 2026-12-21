@@ -224,36 +224,36 @@ Compte <|-- Entreprise
 Compte <|-- Enseignant
 Compte <|-- Coordinateur
 
-Etudiant "*" --> "1" Filiere
-Etudiant "*" --> "1" AnneeUniversitaire
-Coordinateur "*" --> "1" Filiere
+Etudiant "*" -- "1" Filiere
+Etudiant "*" -- "1" AnneeUniversitaire
+Coordinateur "*" -- "1" Filiere
 
-Entreprise "1" --> "*" OffreStage
-OffreStage "*" --> "1..*" Filiere
-OffreStage "*" --> "1" AnneeUniversitaire
+Entreprise "1" -- "*" OffreStage
+OffreStage "*" -- "1..*" Filiere
+OffreStage "*" -- "1" AnneeUniversitaire
 
-Etudiant "1" --> "*" Candidature
-OffreStage "1" --> "*" Candidature
-Candidature "1" --> "0..1" Entretien
-Candidature "1" --> "0..1" Convention : génère
+Etudiant "1" -- "*" Candidature
+OffreStage "1" -- "*" Candidature
+Candidature "1" -- "0..1" Entretien
+Candidature "1" -- "0..1" Convention : génère
 
-Convention "*" --> "1" Etudiant
-Convention "*" --> "1" Entreprise
-Convention "*" --> "0..1" Enseignant : encadrant
-Convention "*" --> "1" AnneeUniversitaire
-Convention "1" --> "*" Avenant
-Convention "1" --> "*" RapportAvancement
-RapportAvancement "1" --> "*" CommentaireRapport
-CommentaireRapport "*" --> "1" Compte : auteur
-Convention "1" --> "0..1" EvaluationTuteur
-Convention "1" --> "0..1" Soutenance
+Convention "*" -- "1" Etudiant
+Convention "*" -- "1" Entreprise
+Convention "*" -- "0..1" Enseignant : encadrant
+Convention "*" -- "1" AnneeUniversitaire
+Convention "1" -- "*" Avenant
+Convention "1" -- "*" RapportAvancement
+RapportAvancement "1" -- "*" CommentaireRapport
+CommentaireRapport "*" -- "1" Compte : auteur
+Convention "1" -- "0..1" EvaluationTuteur
+Convention "1" -- "0..1" Soutenance
 
-Soutenance "*" --> "1" Salle
-Soutenance "1" --> "3" JuryMembre
-JuryMembre "*" --> "1" Enseignant
-Soutenance "1" --> "*" DemandeModificationNote
-DemandeModificationNote "*" --> "1" Enseignant : demandeur
+Soutenance "*" -- "1" Salle
+Soutenance "1" -- "3" JuryMembre
+JuryMembre "*" -- "1" Enseignant
+Soutenance "1" -- "*" DemandeModificationNote
+DemandeModificationNote "*" -- "1" Enseignant : demandeur
 
-Notification "*" --> "1" Compte : destinataire
-HistoriqueValidation "*" --> "0..1" Compte : acteur
+Notification "*" -- "1" Compte : destinataire
+HistoriqueValidation "*" -- "0..1" Compte : acteur
 @enduml
