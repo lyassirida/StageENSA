@@ -7,7 +7,7 @@ import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { NotificationsPage } from './pages/NotificationsPage';
-import { ProfilPage } from './pages/ProfilPage';
+import { AccountPage as ProfilPage } from './pages/AccountPage';
 import { EtudiantDashboard } from './pages/etudiant/EtudiantDashboard';
 import { OffresCatalogue } from './pages/etudiant/OffresCatalogue';
 import { MesCandidatures } from './pages/etudiant/MesCandidatures';

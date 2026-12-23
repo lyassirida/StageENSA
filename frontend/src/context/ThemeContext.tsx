@@ -10,7 +10,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'stageensa-theme';
+const STORAGE_KEY = 'stageensa-theme-v3';
 
 const THEME_META_COLOR: Record<Theme, string> = {
   dark: '#090c10',
@@ -27,7 +27,7 @@ function readInitialTheme(): Theme {
     // Ignore storage access errors (e.g. restricted browser contexts)
   }
   const attr = document.documentElement.dataset.theme;
-  return attr === 'light' ? 'light' : 'dark';
+  return attr === 'dark' ? 'dark' : 'light';
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

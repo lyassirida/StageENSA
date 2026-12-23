@@ -111,12 +111,13 @@ export const OffresCatalogue: React.FC = () => {
           {loading ? (
             <div style={{ padding: '2rem 0', color: 'var(--ink-muted)' }}>Chargement des offres...</div>
           ) : (
-            <div className="feed-list">
+            <div className="offer-grid">
               {!loadError && offres.length === 0 && (
                 <div style={{ padding: '2rem 0', color: 'var(--ink-muted)' }}>Aucune offre ne correspond à ces critères.</div>
               )}
               {offres.map((o) => (
-                <div key={o.id} className="feed-row" style={{ alignItems: 'flex-start', padding: '1.25rem 0.9rem' }}>
+                <article key={o.id} className="offer-card">
+                  <div className="offer-avatar" aria-hidden="true">{o.entreprise.raisonSociale.charAt(0)}</div>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
                       <span className="badge badge-blue">{enumLabel(o.type)}</span>
@@ -135,7 +136,7 @@ export const OffresCatalogue: React.FC = () => {
                     </div>
                   </div>
                   <button className="btn btn-primary btn-sm" onClick={() => setSelectedOffre(o)}>Postuler</button>
-                </div>
+                </article>
               ))}
             </div>
           )}

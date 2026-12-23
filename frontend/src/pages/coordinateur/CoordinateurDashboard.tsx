@@ -5,7 +5,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { AnimatedCounter } from '../../components/AnimatedCounter';
 import { DashboardSkeleton } from '../../components/Skeleton';
 
-const COLORS = ['#22d3ee', '#818cf8', '#34d399', '#fbbf24', '#f472b6', '#38bdf8'];
+const COLORS = ['#2563eb', '#0d9488', '#d97706', '#7c3aed', '#dc2626', '#64748b'];
 
 export const CoordinateurDashboard: React.FC = () => {
   const [data, setData] = useState<any>(null);

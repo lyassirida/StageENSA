@@ -1,7 +1,7 @@
 import { enumLabel } from '../../utils/labels';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import api, { getErrorMessage } from '../../api/client';
 import { StatusBadge } from '../../components/StatusBadge';
 import { AnimatedCounter } from '../../components/AnimatedCounter';
@@ -71,6 +71,23 @@ export const EtudiantDashboard: React.FC = () => {
           <Link to="/etudiant/offres" className="btn btn-primary btn-sm">Explorer les offres <ArrowRight size={14} /></Link>
         </div>
       </div>
+
+      <ol className="journey" aria-label="Votre parcours de stage">
+        {[
+          { label: 'Candidature envoyée', done: cands.length > 0 },
+          { label: 'Offre confirmée', done: !!conv },
+          { label: 'Convention validée', done: ['VALIDEE', 'SIGNEE'].includes(conv?.statut) },
+          { label: 'Convention signée', done: conv?.statut === 'SIGNEE' },
+        ].map((step, i, all) => {
+          const current = !step.done && all.slice(0, i).every((s) => s.done);
+          return (
+            <li key={step.label} className={step.done ? 'done' : current ? 'current' : ''} aria-current={current ? 'step' : undefined}>
+              <span className="journey-dot">{step.done ? <Check size={14} /> : i + 1}</span>
+              <span>{step.label}</span>
+            </li>
+          );
+        })}
+      </ol>
 
       {acceptees.length > 0 && (
         <div className="alert alert-success" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>

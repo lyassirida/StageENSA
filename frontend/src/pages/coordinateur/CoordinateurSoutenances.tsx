@@ -80,26 +80,38 @@ export const CoordinateurSoutenances: React.FC = () => {
 
       <div className="card">
         <h3 style={{ marginBottom: '0.75rem' }}>Programmer une soutenance PFE (RG37-RG40)</h3>
-        <form onSubmit={planifier} className="grid grid-3">
+        <form onSubmit={planifier} className="grid grid-3 form-fields">
+          <label className="field">Convention PFE
           <select className="select" value={form.conventionId} onChange={(e) => setForm({ ...form, conventionId: e.target.value })} required>
-            <option value="">-- Convention PFE --</option>
+            <option value="">Sélectionner une convention</option>
             {conventions.map((c) => <option key={c.id} value={c.id}>{c.etudiant.prenom} {c.etudiant.nom} — {c.sujet}</option>)}
           </select>
+          </label>
+          <label className="field">Salle
           <select className="select" value={form.salleId} onChange={(e) => setForm({ ...form, salleId: e.target.value })} required>
-            <option value="">-- Salle --</option>
+            <option value="">Sélectionner une salle</option>
             {salles.map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}
           </select>
+          </label>
+          <label className="field">Date
           <input className="input" type="date" value={form.dateSoutenance} onChange={(e) => setForm({ ...form, dateSoutenance: e.target.value })} required />
+          </label>
+          <label className="field">Heure de début
           <input className="input" type="time" value={form.heureDebut} onChange={(e) => setForm({ ...form, heureDebut: e.target.value })} required />
+          </label>
+          <label className="field">Président du jury
           <select className="select" value={form.presidentId} onChange={(e) => setForm({ ...form, presidentId: e.target.value })} required>
-            <option value="">-- Président du jury --</option>
+            <option value="">Sélectionner un enseignant</option>
             {enseignants.map((e) => <option key={e.id} value={e.id}>{e.prenom} {e.nom}</option>)}
           </select>
+          </label>
+          <label className="field">Examinateur
           <select className="select" value={form.examinateurId} onChange={(e) => setForm({ ...form, examinateurId: e.target.value })} required>
-            <option value="">-- Examinateur --</option>
+            <option value="">Sélectionner un enseignant</option>
             {enseignants.map((e) => <option key={e.id} value={e.id}>{e.prenom} {e.nom}</option>)}
           </select>
-          <button className="btn btn-primary">Planifier</button>
+          </label>
+          <button className="btn btn-primary form-submit">Planifier la soutenance</button>
         </form>
       </div>
 

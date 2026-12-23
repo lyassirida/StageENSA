@@ -231,7 +231,7 @@ export const CoordinateurGestion: React.FC = () => {
                   <td><StatusBadge status={c.statut} /></td>
                   <td>
                     <select className="select" value={c.encadrant?.id || ''} onChange={(e) => affecterEncadrant(c.id, e.target.value)}>
-                      <option value="">-- Affecter --</option>
+                      <option value="">Choisir un encadrant</option>
                       {enseignants.map((ens) => <option key={ens.id} value={ens.id}>{ens.prenom} {ens.nom}</option>)}
                     </select>
                   </td>

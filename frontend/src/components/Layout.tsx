@@ -11,16 +11,15 @@ import {
   GraduationCap,
   LayoutDashboard,
   LogOut,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
   Settings,
   User,
   Users,
+  Moon,
+  Sun,
+  Menu,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { ThemeToggle } from './ui/ThemeToggle';
 import api from '../api/client';
 
 interface NavItem {
@@ -99,8 +98,12 @@ export const Layout: React.FC = () => {
   const location = useLocation();
   const [unread, setUnread] = useState(0);
   const [yearLabel, setYearLabel] = useState('');
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  // The workspace has its own light/dark choice (light by default), so the
+  // sign-in pages keep their own theme.
+  const [mode, setMode] = useState<'light' | 'dark'>(
+    () => (localStorage.getItem('stageensa-app-mode') === 'dark' ? 'dark' : 'light')
+  );
+  useEffect(() => localStorage.setItem('stageensa-app-mode', mode), [mode]);
 
   useEffect(() => {
     api.get<{ count: number }>('/notifications/non-lues')
@@ -114,20 +117,7 @@ export const Layout: React.FC = () => {
       .catch(() => {});
   }, [location.pathname]);
 
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
-
   const navConfig = user ? NAV_BY_ROLE[user.role] : undefined;
-
-  const currentPageLabel = useMemo(() => {
-    if (location.pathname === '/notifications') return 'Notifications';
-    if (!navConfig) return 'Tableau de bord';
-    const match = navConfig.items.find((item) =>
-      item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
-    );
-    return match?.label || navConfig.section;
-  }, [location.pathname, navConfig]);
 
   const initials = useMemo(() => {
     const p = user?.prenom?.[0] || '';
@@ -144,149 +134,84 @@ export const Layout: React.FC = () => {
     navigate('/login');
   };
 
-  return (
-    <div
-      className={`workspace-shell ${collapsed ? 'is-collapsed' : ''}`}
-      data-role={user?.role}
-    >
-      {mobileOpen && (
-        <div
-          className="ws-drawer-backdrop"
-          aria-hidden="true"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
+  const items = navConfig?.items ?? [];
+  const current = location.pathname === '/notifications'
+    ? 'Notifications'
+    : items.find((i) => (i.end ? location.pathname === i.to : location.pathname.startsWith(i.to)))?.label;
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [location.pathname]);
 
-      <aside
-        className={`ws-sidebar ${mobileOpen ? 'is-mobile-open' : ''}`}
-        aria-label="Navigation principale"
-      >
-        <Link to="/" className="ws-sidebar-brand">
-          <img src="/ensa-logo.png" alt="ENSA Khouribga" className="ws-brand-mark" />
-          {(!collapsed || mobileOpen) && (
-            <div className="ws-brand-text">
-              <span className="ws-brand-name">StageENSA</span>
-              <span className="ws-brand-sub">ENSA Khouribga · USMS</span>
-            </div>
-          )}
+  const linkClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'active' : '');
+
+  return (
+    <div className="app" data-mode={mode} data-role={user?.role}>
+      {menuOpen && <div className="app-overlay" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
+
+      <aside className={`app-side ${menuOpen ? 'open' : ''}`}>
+        <Link to="/" className="app-brand">
+          <img src="/ensa-logo.png" alt="ENSA Khouribga" />
+          <span>
+            <strong>StageENSA</strong>
+            <small>ENSA Khouribga</small>
+          </span>
         </Link>
 
-        <nav className="ws-nav-scroll">
-          {navConfig && (
-            <div>
-              {(!collapsed || mobileOpen) && (
-                <div className="ws-nav-group-label">{navConfig.section}</div>
-              )}
-              <div className="ws-nav-list">
-                {navConfig.items.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    className={({ isActive }) => `ws-nav-link ${isActive ? 'active' : ''}`}
-                    title={collapsed && !mobileOpen ? item.label : undefined}
-                  >
-                    {item.icon}
-                    {(!collapsed || mobileOpen) && <span>{item.label}</span>}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div>
-            {(!collapsed || mobileOpen) && (
-              <div className="ws-nav-group-label">Compte</div>
-            )}
-            <div className="ws-nav-list">
-              <NavLink
-                to="/notifications"
-                className={({ isActive }) => `ws-nav-link ${isActive ? 'active' : ''}`}
-                title={collapsed && !mobileOpen ? 'Notifications' : undefined}
-              >
-                <Bell size={16} />
-                {(!collapsed || mobileOpen) && (
-                  <>
-                    <span>Notifications</span>
-                    {unread > 0 && <span className="ws-nav-badge">{unread}</span>}
-                  </>
-                )}
-              </NavLink>
-            </div>
-          </div>
+        <nav className="app-nav" aria-label="Navigation principale">
+          <p>{navConfig?.section}</p>
+          {items.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
+              {item.icon}
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+          <p>Compte</p>
+          <NavLink to="/notifications" className={linkClass}>
+            <Bell size={16} />
+            <span>Notifications</span>
+            {unread > 0 && <em>{unread > 99 ? '99+' : unread}</em>}
+          </NavLink>
         </nav>
 
-        <div className="ws-sidebar-footer">
-          <div className="ws-user-card" title={collapsed && !mobileOpen ? displayName : undefined}>
-            <div className="ws-avatar">{initials}</div>
-            {(!collapsed || mobileOpen) && (
-              <div className="ws-user-meta">
-                <div className="ws-user-name">{displayName}</div>
-                <div className="ws-user-email">{user?.email}</div>
-              </div>
-            )}
-          </div>
-
-          <div className="ws-footer-actions">
-            <button
-              type="button"
-              className="ws-footer-btn danger"
-              onClick={handleLogout}
-              title="Se déconnecter"
-              aria-label="Se déconnecter"
-            >
-              <LogOut size={14} />
-              {(!collapsed || mobileOpen) && <span>Quitter</span>}
-            </button>
-            <button
-              type="button"
-              className="ws-footer-btn ws-collapse-btn"
-              onClick={() => setCollapsed((c) => !c)}
-              title={collapsed ? 'Déplier la barre latérale' : 'Réduire la barre latérale'}
-              aria-label={collapsed ? 'Déplier la barre latérale' : 'Réduire la barre latérale'}
-            >
-              {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
-            </button>
-          </div>
+        <div className="app-user">
+          <span className="app-avatar" aria-hidden="true">{initials}</span>
+          <span className="app-user-meta" title={user?.email}>
+            <strong>{displayName}</strong>
+            <small>
+              {user?.role ? ROLE_LABELS[user.role] || user.role : ''}
+              {user?.filiereCode ? ` · ${user.filiereCode}` : ''}
+            </small>
+          </span>
+          <button type="button" onClick={handleLogout} title="Se déconnecter" aria-label="Se déconnecter">
+            <LogOut size={16} />
+          </button>
         </div>
       </aside>
 
-      <div className="ws-main-column">
-        <header className="ws-topbar">
-          <div className="ws-topbar-left">
-            <button
-              type="button"
-              className="ws-mobile-btn"
-              onClick={() => setMobileOpen((o) => !o)}
-              aria-label="Ouvrir le menu"
-            >
-              {mobileOpen ? <X size={16} /> : <Menu size={16} />}
-            </button>
-            <div className="ws-breadcrumb">
-              <span>{navConfig?.section || 'StageENSA'}</span>
-              <span aria-hidden="true">/</span>
-              <strong>{currentPageLabel}</strong>
-            </div>
+      <div className="app-body">
+        <header className="app-top">
+          <button type="button" className="app-tool app-burger" onClick={() => setMenuOpen((o) => !o)} aria-label="Menu" aria-expanded={menuOpen}>
+            {menuOpen ? <X size={17} /> : <Menu size={17} />}
+          </button>
+          <div className="app-crumb">
+            <span>{navConfig?.section}</span>
+            {current && <><span aria-hidden="true">/</span><strong>{current}</strong></>}
           </div>
-
-          <div className="ws-topbar-right">
-            {yearLabel && <span className="ws-year-chip">{yearLabel}</span>}
-            {user?.role && (
-              <span className="ws-role-chip">
-                <span className="ws-role-dot" aria-hidden="true" />
-                {ROLE_LABELS[user.role] || user.role}
-                {user.filiereCode ? ` · ${user.filiereCode}` : ''}
-              </span>
-            )}
-            <ThemeToggle />
-            <NavLink to="/notifications" className="ws-icon-link" title="Notifications" aria-label="Notifications">
-              <Bell size={15} />
-              {unread > 0 && <span className="ws-notif-dot">{unread > 99 ? '99+' : unread}</span>}
-            </NavLink>
-          </div>
+          {yearLabel && <span className="app-year">Année {yearLabel}</span>}
+          <button
+            type="button"
+            className="app-tool"
+            onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}
+            aria-label={mode === 'light' ? 'Activer le mode sombre' : 'Activer le mode clair'}
+          >
+            {mode === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+          </button>
+          <NavLink to="/notifications" className="app-tool" aria-label="Notifications">
+            <Bell size={16} />
+            {unread > 0 && <i />}
+          </NavLink>
         </header>
 
-        <main className="ws-content" ref={contentRef}>
+        <main className="app-main" ref={contentRef}>
           <div key={location.pathname} className="page-transition">
             <Outlet />
           </div>
