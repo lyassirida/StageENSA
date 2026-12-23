@@ -1,3 +1,4 @@
+import { enumLabel } from '../../utils/labels';
 import React, { useEffect, useState } from 'react';
 import api from '../../api/client';
 
@@ -97,7 +98,7 @@ export const CoordinateurAdmin: React.FC = () => {
               <tr key={c.id}>
                 <td>{c.prenom} {c.nom}</td>
                 <td>{c.email}</td>
-                <td><span className="badge badge-blue">{c.role}</span></td>
+                <td><span className="badge badge-blue">{enumLabel(c.role)}</span></td>
                 <td><span className={`badge ${c.actif ? 'badge-green' : 'badge-red'}`}>{c.actif ? 'ACTIF' : 'DÉSACTIVÉ'}</span></td>
                 <td>
                   <button className={`btn btn-sm ${c.actif ? 'btn-danger' : 'btn-success'}`} onClick={() => toggleActif(c.id, !c.actif)}>

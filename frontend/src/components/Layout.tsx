@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTableLabels } from './useTableLabels';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -91,6 +92,8 @@ function resolveAcademicYearLabel(annees: any[]): string {
 }
 
 export const Layout: React.FC = () => {
+  const contentRef = React.useRef<HTMLElement>(null);
+  useTableLabels(contentRef);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -283,7 +286,7 @@ export const Layout: React.FC = () => {
           </div>
         </header>
 
-        <main className="ws-content">
+        <main className="ws-content" ref={contentRef}>
           <div key={location.pathname} className="page-transition">
             <Outlet />
           </div>

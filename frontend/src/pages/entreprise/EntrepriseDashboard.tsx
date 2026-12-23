@@ -1,3 +1,4 @@
+import { enumLabel } from '../../utils/labels';
 import React, { useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../api/client';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -193,7 +194,7 @@ export const EntrepriseDashboard: React.FC = () => {
                   <strong>{o.titre}</strong>
                   {o.motifRefus && <div style={{ color: 'var(--danger)', fontSize: '0.8rem' }}>Motif : {o.motifRefus}</div>}
                 </td>
-                <td>{o.type}</td>
+                <td>{enumLabel(o.type)}</td>
                 <td>{o.dureeMois} mois</td>
                 <td>{o.nombrePlaces}</td>
                 <td>{o.dateLimite}</td>

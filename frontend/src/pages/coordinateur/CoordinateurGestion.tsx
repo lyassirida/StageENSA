@@ -1,3 +1,4 @@
+import { enumLabel } from '../../utils/labels';
 import React, { useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../api/client';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -203,7 +204,7 @@ export const CoordinateurGestion: React.FC = () => {
                 <tr key={o.id}>
                   <td><strong>{o.titre}</strong></td>
                   <td>{o.entreprise.raisonSociale}</td>
-                  <td>{o.type}</td>
+                  <td>{enumLabel(o.type)}</td>
                   <td>{o.dureeMois} mois</td>
                   <td style={{ display: 'flex', gap: '0.4rem' }}>
                     <button className="btn btn-success btn-sm" onClick={() => validerOffre(o.id, true)}>Publier</button>

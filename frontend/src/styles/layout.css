@@ -777,3 +777,10 @@
   .ws-role-chip { display: none; }
   .hero-metrics { grid-template-columns: 1fr; max-width: none; }
 }
+
+/* === Phones: sign-in form first, all four roles visible === */
+@media (max-width: 600px) {
+  .role-switcher { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
+  .role-tab { justify-content: center; }
+  .hero-body .auth-panel { order: -1; }
+}

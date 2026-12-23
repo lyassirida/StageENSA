@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import api, { getErrorMessage } from '../../api/client';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { AnimatedCounter } from '../../components/AnimatedCounter';
 import { DashboardSkeleton } from '../../components/Skeleton';
 
-const COLORS = ['#22d3ee', '#06b6d4', '#38bdf8', '#34d399', '#fbbf24', '#818cf8'];
+const COLORS = ['#22d3ee', '#818cf8', '#34d399', '#fbbf24', '#f472b6', '#38bdf8'];
 
 export const CoordinateurDashboard: React.FC = () => {
   const [data, setData] = useState<any>(null);
@@ -96,6 +97,12 @@ export const CoordinateurDashboard: React.FC = () => {
         <div className="surface-panel">
           <div className="page-kicker">Placement par filière (RG47)</div>
           <h3 style={{ marginBottom: '1rem' }}>Taux de placement (%)</h3>
+          {!data.tauxPlacementParFiliere?.some((f: any) => Number(f.taux) > 0) ? (
+            <EmptyState
+              title="Aucun placement pour le moment"
+              description="Le graphique apparaîtra dès qu'un étudiant de la filière aura un stage confirmé."
+            />
+          ) : (
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={data.tauxPlacementParFiliere}>
               <XAxis dataKey="filiere" stroke="var(--chart-axis)" />
@@ -111,6 +118,7 @@ export const CoordinateurDashboard: React.FC = () => {
               <Bar dataKey="taux" fill="var(--accent)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
+          )}
         </div>
 
         <div style={{ display: 'grid', gap: '0.85rem' }} className="stagger">
@@ -134,7 +142,7 @@ export const CoordinateurDashboard: React.FC = () => {
           <h3 style={{ marginBottom: '0.75rem' }}>Offres par secteur</h3>
           <ResponsiveContainer width="100%" height={220}>
             <PieChart>
-              <Pie data={data.offresParSecteur} dataKey="count" nameKey="secteur" outerRadius={78} label>
+              <Pie data={data.offresParSecteur} dataKey="count" nameKey="secteur" innerRadius={42} outerRadius={70}>
                 {data.offresParSecteur?.map((_: any, idx: number) => (
                   <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
                 ))}
@@ -149,6 +157,15 @@ export const CoordinateurDashboard: React.FC = () => {
               />
             </PieChart>
           </ResponsiveContainer>
+          <ul className="chart-legend">
+            {data.offresParSecteur?.map((s: any, idx: number) => (
+              <li key={s.secteur}>
+                <span className="chart-legend-dot" style={{ background: COLORS[idx % COLORS.length] }} aria-hidden="true" />
+                <span>{s.secteur}</span>
+                <span className="mono">{s.count}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="surface-panel">

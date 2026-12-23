@@ -1,3 +1,4 @@
+import { enumLabel } from '../utils/labels';
 import React, { useEffect, useState } from 'react';
 import { Download, Eye } from 'lucide-react';
 import api, { getErrorMessage } from '../api/client';
@@ -220,7 +221,7 @@ export const ProfilPage: React.FC = () => {
           <div style={{ display: 'grid', gap: '0.6rem', fontSize: '0.84rem', borderTop: '1px solid var(--border-hairline)', paddingTop: '0.9rem' }}>
             <div>
               <span className="stat-label">Rôle</span>
-              <div>{profil.role}</div>
+              <div>{enumLabel(profil.role)}</div>
             </div>
 
             {profil.role === 'ETUDIANT' && (

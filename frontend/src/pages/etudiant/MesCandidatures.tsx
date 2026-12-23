@@ -1,3 +1,4 @@
+import { enumLabel } from '../../utils/labels';
 import React, { useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../api/client';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -67,7 +68,7 @@ export const MesCandidatures: React.FC = () => {
                 <StatusBadge status={c.statut} />
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', marginTop: '0.2rem' }}>
-                {c.offre.entreprise.raisonSociale} · {c.offre.type}
+                {c.offre.entreprise.raisonSociale} · {enumLabel(c.offre.type)}
               </div>
               {c.entretien && (
                 <div style={{ fontSize: '0.82rem', color: 'var(--cyan)', marginTop: '0.35rem' }}>

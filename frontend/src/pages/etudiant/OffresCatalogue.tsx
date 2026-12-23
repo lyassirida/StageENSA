@@ -1,3 +1,4 @@
+import { enumLabel } from '../../utils/labels';
 import React, { useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../api/client';
 
@@ -118,7 +119,7 @@ export const OffresCatalogue: React.FC = () => {
                 <div key={o.id} className="feed-row" style={{ alignItems: 'flex-start', padding: '1.25rem 0.9rem' }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
-                      <span className="badge badge-blue">{o.type}</span>
+                      <span className="badge badge-blue">{enumLabel(o.type)}</span>
                       <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>{o.dureeMois} mois · {o.lieu}</span>
                       <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>· Limite {o.dateLimite}</span>
                     </div>

@@ -1,3 +1,4 @@
+import { enumLabel } from '../../utils/labels';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
@@ -123,7 +124,7 @@ export const EtudiantDashboard: React.FC = () => {
                 <div>
                   <div style={{ fontWeight: 600 }}>{c.offre.titre}</div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-                    {c.offre.entreprise.raisonSociale} · {c.offre.type}
+                    {c.offre.entreprise.raisonSociale} · {enumLabel(c.offre.type)}
                   </div>
                 </div>
                 <StatusBadge status={c.statut} />

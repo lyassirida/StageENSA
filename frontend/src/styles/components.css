@@ -600,3 +600,57 @@ tbody tr:last-child td {
 @media (max-width: 900px) {
   .stepper { grid-template-columns: 1fr 1fr; }
 }
+
+/* === Empty tables === */
+table:has(> tbody:empty)::after {
+  content: 'Aucun élément à afficher pour le moment.';
+  display: table-caption;
+  caption-side: bottom;
+  padding: 1.75rem 1rem;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+}
+
+/* === Chart legend === */
+.chart-legend { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.82rem; }
+.chart-legend li { display: flex; align-items: center; gap: 0.5rem; }
+.chart-legend li .mono { margin-left: auto; font-weight: 700; }
+.chart-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+.kpi-cell { justify-content: center; gap: 0.5rem; }
+
+/* === Phones: tables become stacked cards === */
+@media (max-width: 700px) {
+  .table-wrap { overflow-x: visible; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tbody tr {
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 0.35rem 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+  tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    padding: 0.45rem 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  tbody td[data-label]::before {
+    content: attr(data-label);
+    margin-right: auto;
+    padding-right: 0.75rem;
+    text-align: left;
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  tbody td input, tbody td select { max-width: 100%; }
+  table:has(> tbody:empty)::after { display: block; }
+}
