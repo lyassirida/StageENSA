@@ -47,7 +47,7 @@ export function Login() {
             <img src="/ensa-logo.png" alt="ENSA Khouribga" className="ol-brand-emblem" />
             <div>
               <div className="ol-brand-name">StageENSA</div>
-              <div style={{ fontSize: 9.8, color: 'var(--ink-muted)' }}>ENSA KHOURIBGA · USMS</div>
+              <div style={{ fontSize: 11, letterSpacing: '0.06em', color: 'var(--ink-muted)' }}>ENSA KHOURIBGA · USMS</div>
             </div>
           </div>
 
