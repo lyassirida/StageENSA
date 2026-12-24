@@ -213,7 +213,7 @@
   --chart-axis: #5a6779;
 
   
-  --auth-hero-overlay: linear-gradient(95deg, rgba(244, 246, 251, 0.94) 0%, rgba(244, 246, 251, 0.86) 52%, rgba(244, 246, 251, 0.93) 100%);
+  --auth-hero-overlay: linear-gradient(95deg, rgba(244, 246, 251, 0.90) 0%, rgba(244, 246, 251, 0.66) 52%, rgba(244, 246, 251, 0.78) 100%);
   --auth-metric-bg: rgba(255, 255, 255, 0.84);
   --auth-panel-bg: rgba(255, 255, 255, 0.92);
   --auth-switcher-bg: rgba(255, 255, 255, 0.84);
