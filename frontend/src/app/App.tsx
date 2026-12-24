@@ -1,6 +1,7 @@
 import { Center, Loader } from '@mantine/core';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth';
+import { NotificationProvider } from './notifications';
 import Shell from './Shell';
 import { Register } from '../pages/auth';
 import { Login } from '../pages/login';
@@ -28,13 +29,15 @@ export default function App() {
     </Routes>
   );
   return (
-    <Shell>
-      <Routes>
-        {Object.entries(ROUTES[user.role]).map(([path, Component]) => <Route key={path} path={path} element={<Component />} />)}
-        <Route path="/notifications" element={<Notifications />} />
-        <Route path="/compte" element={<Account />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Shell>
+    <NotificationProvider>
+      <Shell>
+        <Routes>
+          {Object.entries(ROUTES[user.role]).map(([path, Component]) => <Route key={path} path={path} element={<Component />} />)}
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/compte" element={<Account />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Shell>
+    </NotificationProvider>
   );
 }

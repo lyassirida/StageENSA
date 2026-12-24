@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Avatar, Badge, Button, Card, Group, Modal, SimpleGrid, Stack, Text, TextInput, Textarea, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconDownload, IconFileText, IconPencil } from '../ui/icons';
@@ -6,30 +6,48 @@ import { api } from '../lib/api';
 import { useAction, useApi } from '../lib/hooks';
 import { dateTime, initials, ROLES } from '../lib/format';
 import { useAuth } from '../app/auth';
+import { useNotifications } from '../app/notifications';
 import { Empty, Field, Loading, Page, PdfPicker } from '../ui';
 
 export function Notifications() {
-  const list = useApi<any[]>('/notifications');
-  const { run } = useAction();
-  const unread = list.data?.some((n) => !n.lue);
-  const act = async (path: string) => { if (await run(() => api.post(path))) list.reload(); };
+  const { items, unreadCount, loading, error, markingId, markingAll, refreshList, markRead, markAllRead } = useNotifications();
+
+  useEffect(() => {
+    refreshList();
+  }, [refreshList]);
+
+  const hasUnread = unreadCount > 0 || Boolean(items?.some((n) => !n.lue));
 
   return (
-    <Page title="Notifications" description={unread ? `${list.data!.filter((n) => !n.lue).length} non lue(s)` : 'Vous êtes à jour.'}
-      actions={unread && <Button variant="default" onClick={() => act('/notifications/lire-tout')}>Tout marquer comme lu</Button>}>
-      <Loading {...list} hasData={!!list.data} retry={list.reload}>
-        {!list.data?.length ? <Card><Empty title="Aucune notification" /></Card> : (
+    <Page title="Notifications" description={hasUnread ? `${items ? items.filter((n) => !n.lue).length : unreadCount} non lue(s)` : 'Vous êtes à jour.'}
+      actions={hasUnread && <Button variant="default" loading={markingAll} onClick={markAllRead}>Tout marquer comme lu</Button>}>
+      <Loading loading={loading} error={error ?? undefined} hasData={!!items} retry={refreshList}>
+        {!items?.length ? <Card><Empty title="Aucune notification" /></Card> : (
           <div className="timeline stagger">
-            {list.data.map((n) => (
+            {items.map((n) => (
               <div key={n.id} className={n.lue ? 'event' : 'event fresh'}>
-                <Card padding="md">
+                <Card
+                  padding="md"
+                  className={!n.lue ? 'clickable' : undefined}
+                  onClick={() => { if (!n.lue) markRead(n.id); }}
+                >
                   <Group justify="space-between" wrap="nowrap" align="flex-start">
                     <div>
                       <Text fw={600} size="sm">{n.titre}</Text>
                       <Text size="sm" c="dimmed">{n.message}</Text>
                       <Text size="xs" c="dimmed" mt={6}>{dateTime(n.dateCreation)}</Text>
                     </div>
-                    {!n.lue && <Button size="compact-sm" variant="light" onClick={() => act(`/notifications/${n.id}/lire`)}>Marquer lu</Button>}
+                    {!n.lue && (
+                      <Button
+                        size="compact-sm"
+                        variant="light"
+                        loading={markingId === n.id}
+                        disabled={markingAll}
+                        onClick={(e) => { e.stopPropagation(); markRead(n.id); }}
+                      >
+                        Marquer lu
+                      </Button>
+                    )}
                   </Group>
                 </Card>
               </div>

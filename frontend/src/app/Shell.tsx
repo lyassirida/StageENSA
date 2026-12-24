@@ -1,4 +1,4 @@
-import { useLayoutEffect, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, type ReactNode } from 'react';
 import { sectionFor } from '../ui/fx';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ActionIcon, Avatar, Menu, ThemeIcon, Tooltip, UnstyledButton, useComputedColorScheme, useMantineColorScheme } from '@mantine/core';
@@ -6,9 +6,9 @@ import {
   IconBell, IconBriefcase, IconCalendarEvent, IconChecklist, IconFileText, IconLayoutDashboard, IconLogout,
   IconMoon, IconSchool, IconSearch, IconSend, IconSettings, IconSun, IconUser, IconUsers,
 } from '../ui/icons';
-import { useApi } from '../lib/hooks';
 import { fullName, initials, ROLES } from '../lib/format';
 import { useAuth, type Role } from './auth';
+import { useNotifications } from './notifications';
 
 const NAV: Record<Role, [path: string, label: string, icon: typeof IconBell][]> = {
   ETUDIANT: [
@@ -30,9 +30,13 @@ export default function Shell({ children }: { children: ReactNode }) {
   const colorScheme = useComputedColorScheme('dark', { getInitialValueInEffect: false });
   const isDark = colorScheme === 'dark';
   const toggleTheme = () => setColorScheme(isDark ? 'light' : 'dark');
-  const unread = useApi<{ count: number }>('/notifications/non-lues');
+  const { unreadCount, refreshCount } = useNotifications();
   const name = user!.raisonSociale || fullName(user);
   const items: [string, string, typeof IconBell][] = [...NAV[user!.role], ['/notifications', 'Alertes', IconBell]];
+
+  useEffect(() => {
+    refreshCount();
+  }, [pathname, refreshCount]);
 
   // Colours of the current section, set on <html> so dialogs and drawers follow too.
   const section = sectionFor(user!.role, pathname);
@@ -54,7 +58,7 @@ export default function Shell({ children }: { children: ReactNode }) {
               style={{ '--c': sectionFor(user!.role, path).a, '--d': sectionFor(user!.role, path).b } as React.CSSProperties}>
               <Icon size={21} stroke={1.6} />
               <span>{label}</span>
-              {path === '/notifications' && !!unread.data?.count && <span className="rail-count">{unread.data.count}</span>}
+              {path === '/notifications' && unreadCount > 0 && <span className="rail-count">{unreadCount}</span>}
             </NavLink>
           ))}
         </div>
