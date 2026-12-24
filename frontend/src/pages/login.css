@@ -266,23 +266,24 @@
 .ol .ol-ws-theme-switch {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  height: 32px;
-  padding: 2px;
-  border-radius: var(--radius-sm);
+  gap: 3px;
+  height: 36px;
+  padding: 3px;
+  border-radius: 999px;
   border: 1px solid var(--border-hairline);
-  background: var(--bg-inset);
+  background: var(--auth-switcher-bg);
+  backdrop-filter: blur(18px);
 }
 .ol .ol-ws-theme-option {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: var(--radius-xs);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
   cursor: pointer;
   transition: color var(--duration-fast) ease, background var(--duration-fast) ease, border-color var(--duration-fast) ease;
 }
@@ -291,10 +292,16 @@
   background: var(--bg-hover);
 }
 .ol .ol-ws-theme-option.ol-active {
-  background: var(--bg-surface);
-  border-color: var(--border-hairline);
-  color: var(--accent);
-  box-shadow: var(--shadow-sm);
+  background: linear-gradient(160deg, rgba(130, 114, 244, 0.42), rgba(90, 124, 240, 0.14));
+  border-color: rgba(169, 157, 255, 0.35);
+  color: #ffffff;
+  box-shadow: 0 8px 20px -12px rgba(130, 114, 244, 0.85);
+}
+.ol[data-theme='light'] .ol-ws-theme-option.ol-active {
+  background: linear-gradient(160deg, rgba(130, 114, 244, 0.18), rgba(90, 124, 240, 0.08));
+  border-color: rgba(117, 98, 234, 0.35);
+  color: #3f2ea8;
+  box-shadow: 0 8px 20px -14px rgba(117, 98, 234, 0.45);
 }
 .ol .ol-ws-theme-option:focus-visible {
   outline: none;
@@ -309,13 +316,23 @@
     url('/hero-stage.jpg') center / cover no-repeat;
 }
 .ol .ol-hero-topbar {
-  padding: 14px 28px;
+  margin: 16px 24px 0;
+  padding: 10px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   flex-wrap: nowrap;
-  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.022));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 50px -30px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(18px);
+}
+.ol[data-theme='light'] .ol-hero-topbar {
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.78));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 16px 38px -24px rgba(15, 23, 42, 0.18);
 }
 .ol .ol-brand-cluster {
   display: flex;
@@ -432,18 +449,19 @@
 .ol .ol-role-switcher {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-md);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
   background: var(--auth-switcher-bg);
   border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(18px);
 }
 .ol .ol-role-tab {
   display: inline-flex;
   align-items: center;
-  gap: 5.6px;
-  padding: 5.88px 11.48px;
-  border-radius: var(--radius-sm);
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-muted);
@@ -452,17 +470,24 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: color var(--duration-fast) ease, background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+  transition: color var(--duration-fast) ease, background var(--duration-fast) ease, border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
 }
 .ol .ol-role-tab:hover:not(.ol-active) {
   color: var(--ink-primary);
   background: var(--bg-hover);
 }
 .ol .ol-role-tab.ol-active {
-  background: var(--bg-elevated);
-  color: var(--accent);
-  border-color: var(--accent-border);
+  background: linear-gradient(160deg, rgba(130, 114, 244, 0.42), rgba(90, 124, 240, 0.14));
+  color: #ffffff;
+  border-color: rgba(169, 157, 255, 0.35);
+  box-shadow: 0 10px 28px -12px rgba(130, 114, 244, 0.9);
   font-weight: 600;
+}
+.ol[data-theme='light'] .ol-role-tab.ol-active {
+  background: linear-gradient(160deg, rgba(130, 114, 244, 0.18), rgba(90, 124, 240, 0.08));
+  color: #3f2ea8;
+  border-color: rgba(117, 98, 234, 0.35);
+  box-shadow: 0 10px 24px -14px rgba(117, 98, 234, 0.45);
 }
 @media (max-width: 1080px) {
 .ol .ol-hero-topbar { flex-wrap: wrap; padding: 12.6px 17.5px; }
@@ -508,8 +533,9 @@
   filter: brightness(1.06);
 }
 .ol .ol-btn-sm {
-  padding: 4.76px 9.52px;
+  padding: 7px 15px;
   font-size: 13px;
+  border-radius: 999px;
 }
 .ol .ol-input {
   width: 100%;
