@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Badge, Button, Card, Checkbox, Divider, Group, Stack, Text, TextInput, Textarea, Title } from '@mantine/core';
-import { IconDownload } from './icons';
+import { IconEye, } from './icons';
 import { api } from '../lib/api';
 import { useAction, useApi } from '../lib/hooks';
 import { dateTime, fullName } from '../lib/format';
@@ -47,7 +47,7 @@ export function Reports({ conventionId, mode }: { conventionId: number; mode: 's
                 <Text size="xs" c="dimmed">{dateTime(r.dateDepot)}</Text>
               </div>
               {r.fichierDisponible && (
-                <Button size="xs" variant="default" leftSection={<IconDownload size={14} />}
+                <Button size="xs" variant="default" leftSection={<IconEye size={14} />}
                   onClick={() => run(() => api.download(`/suivi/rapports/${r.id}/pdf`, `rapport-${r.id}.pdf`))}>PDF</Button>
               )}
             </Group>

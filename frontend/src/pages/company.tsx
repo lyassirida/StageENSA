@@ -1,3 +1,4 @@
+import { Activity } from '../ui/dashboard';
 import { useState } from 'react';
 import {
   Alert, Button, Card, Checkbox, Drawer, Group, Menu, ActionIcon, Modal, MultiSelect, NumberInput, Select, SimpleGrid, Stack, Text, Badge,
@@ -5,7 +6,7 @@ import {
 } from '@mantine/core';
 import { DateInput, DateTimePicker } from '@mantine/dates';
 import { useForm } from '@mantine/form';
-import { IconDots, IconDownload, IconPlus } from '../ui/icons';
+import { IconEye, IconDots, IconPlus } from '../ui/icons';
 import dayjs from 'dayjs';
 import { api } from '../lib/api';
 import { useAction, useApi } from '../lib/hooks';
@@ -96,12 +97,19 @@ function OfferForm({ offer, onSaved }: { offer: any; onSaved: () => void }) {
 export function CompanyOffers() {
   const { user } = useAuth();
   const list = useApi<any[]>('/offres/entreprise');
+  const candidates = useApi<any[]>('/candidatures/entreprise');
   const [editing, setEditing] = useState<any>(null);
   const { run } = useAction();
   const act = async (fn: () => Promise<unknown>, ok: string) => { if (await run(fn, ok)) list.reload(); };
 
   return (
     <Page title="Vos offres" description={user!.raisonSociale}
+      stats={[
+        { label: 'Offres publiées', value: list.data?.filter((o) => o.statut === 'PUBLIEE').length },
+        { label: 'En validation', value: list.data?.filter((o) => o.statut === 'EN_ATTENTE').length, hint: 'chez le coordinateur' },
+        { label: 'Postes proposés', value: list.data?.reduce((n, o) => n + (o.nombrePlaces ?? 0), 0) },
+        { label: 'Candidatures reçues', value: candidates.data?.length, hint: `${candidates.data?.filter((c) => c.statut === 'SOUMISE').length ?? 0} à examiner` },
+      ]}
       actions={<Button leftSection={<IconPlus size={16} />} onClick={() => setEditing({})} disabled={user!.validee === false}>Nouvelle offre</Button>}>
       {user!.validee === false && <Alert color="yellow">Votre entreprise attend la validation d'un coordinateur avant de publier.</Alert>}
       <Loading {...list} hasData={!!list.data} retry={list.reload}>
@@ -135,6 +143,7 @@ export function CompanyOffers() {
           </SimpleGrid>
         )}
       </Loading>
+      <Activity />
       <Drawer opened={!!editing} onClose={() => setEditing(null)} title={editing?.id ? "Modifier l'offre" : 'Nouvelle offre'}>
         {editing && <OfferForm offer={editing} onSaved={() => { setEditing(null); list.reload(); }} />}
       </Drawer>
@@ -169,7 +178,7 @@ function Candidate({ id, onChange }: { id: number; onChange: () => void }) {
           {c.message && <Field label="Message">{c.message}</Field>}
           {c.entretien && <Alert color="grape" title={`Entretien le ${dateTime(c.entretien.dateHeure)}`}>{c.entretien.lieuOuLien}</Alert>}
           {c.motifRefus && <Field label="Motif du refus">{c.motifRefus}</Field>}
-          {c.cvDisponible && <Button variant="default" leftSection={<IconDownload size={16} />} onClick={() => run(() => api.download(`/candidatures/${id}/cv`, `cv-${c.etudiant.nom}.pdf`))}>Télécharger le CV</Button>}
+          {c.cvDisponible && <Button variant="default" leftSection={<IconEye size={16} />} onClick={() => run(() => api.download(`/candidatures/${id}/cv`, `cv-${c.etudiant.nom}.pdf`))}>Voir le CV</Button>}
           {['SOUMISE', 'EN_EXAMEN'].includes(c.statut) && (
             <Card>
               <Stack gap="sm">
@@ -198,17 +207,31 @@ function Candidate({ id, onChange }: { id: number; onChange: () => void }) {
 export function CompanyApplications() {
   const list = useApi<any[]>('/candidatures/entreprise');
   const [open, setOpen] = useState<number | null>(null);
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
+  const [offer, setOffer] = useState<string | null>(null);
+  const shown = (list.data ?? []).filter((c) => (!offer || c.offre.titre === offer) && fullName(c.etudiant).toLowerCase().includes(q.trim().toLowerCase()));
   const columns: [string, string, string[]][] = [
     ['Nouvelles', 'blue', ['SOUMISE']],
     ['En cours', 'grape', ['EN_EXAMEN', 'ENTRETIEN']],
     ['Traitées', 'teal', ['ACCEPTEE', 'CONFIRMEE', 'REFUSEE', 'RETIREE', 'ANNULEE']],
   ];
   return (
-    <Page title="Candidatures" description="Suivez chaque étudiant, de l'arrivée à la décision.">
+    <Page title="Candidatures" description="Suivez chaque étudiant, de l'arrivée à la décision."
+      stats={[
+        { label: 'Reçues', value: list.data?.length },
+        { label: 'Nouvelles', value: list.data?.filter((c) => c.statut === 'SOUMISE').length },
+        { label: 'Entretiens', value: list.data?.filter((c) => c.statut === 'ENTRETIEN').length },
+        { label: 'Retenues', value: list.data?.filter((c) => ['ACCEPTEE', 'CONFIRMEE'].includes(c.statut)).length },
+      ]}>
       <Loading {...list} hasData={!!list.data} retry={list.reload}>
+        <SimpleGrid cols={{ base: 1, sm: 2 }} mb="md">
+          <TextInput aria-label="Rechercher un candidat" placeholder="Rechercher un candidat" value={q} onChange={(e) => setQ(e.currentTarget.value)} />
+          <Select aria-label="Filtrer par offre" placeholder="Toutes les offres" clearable value={offer} onChange={setOffer}
+            data={[...new Set<string>((list.data ?? []).map((c) => c.offre.titre))]} />
+        </SimpleGrid>
         <SimpleGrid cols={{ base: 1, md: 3 }} className="stagger" style={{ alignItems: 'start' }}>
           {columns.map(([title, color, statuses]) => {
-            const items = (list.data ?? []).filter((c) => statuses.includes(c.statut));
+            const items = shown.filter((c) => statuses.includes(c.statut));
             return (
               <div key={title} className="column" style={{ '--s': `var(--mantine-color-${color}-5)` } as React.CSSProperties}>
                 <Group justify="space-between" mb="sm"><Text fw={650} ff="heading">{title}</Text><Badge variant="light" color={color}>{items.length}</Badge></Group>
@@ -295,7 +318,13 @@ export function CompanyConventions() {
   const [follow, setFollow] = useState<any>(null);
   const { run } = useAction();
   return (
-    <Page title="Conventions">
+    <Page title="Conventions" description="Vos stagiaires et leurs documents."
+      stats={[
+        { label: 'Conventions', value: list.data?.length },
+        { label: 'À compléter', value: list.data?.filter((c) => ['BROUILLON', 'REFUSEE'].includes(c.statut)).length },
+        { label: 'En validation', value: list.data?.filter((c) => c.statut === 'A_VALIDER').length },
+        { label: 'Signées', value: list.data?.filter((c) => c.statut === 'SIGNEE').length },
+      ]}>
       <Loading {...list} hasData={!!list.data} retry={list.reload}>
         {!list.data?.length ? <Card><Empty title="Aucune convention" hint="Elle apparaît quand un étudiant confirme son stage." /></Card> : (
           <SimpleGrid cols={{ base: 1, md: 2 }} className="stagger">
@@ -306,7 +335,7 @@ export function CompanyConventions() {
                 {c.motifRefus && <Text size="sm" c="red">{c.motifRefus}</Text>}
                 <Timeline start={c.dateDebut} end={c.dateFin} />
                 <Group gap="xs" justify="flex-end" mt="md">
-                  {c.pdfDisponible && <Button size="xs" variant="default" leftSection={<IconDownload size={14} />} onClick={() => run(() => api.download(`/conventions/${c.id}/pdf`, `convention-${c.numeroUnique}.pdf`))}>PDF</Button>}
+                  {c.pdfDisponible && <Button size="xs" variant="default" leftSection={<IconEye size={14} />} onClick={() => run(() => api.download(`/conventions/${c.id}/pdf`, `convention-${c.numeroUnique}.pdf`))}>PDF</Button>}
                   {['BROUILLON', 'REFUSEE', 'A_VALIDER'].includes(c.statut) && <Button size="xs" variant="light" onClick={() => setComplete(c)}>Compléter</Button>}
                   {c.statut === 'SIGNEE' && <Button size="xs" onClick={() => setFollow(c)}>Suivi</Button>}
                 </Group>

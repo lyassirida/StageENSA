@@ -1,3 +1,4 @@
+import { Activity } from '../ui/dashboard';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -6,9 +7,9 @@ import {
 } from '@mantine/core';
 import { DateInput, TimeInput } from '@mantine/dates';
 import { useForm } from '@mantine/form';
-import { IconBriefcase, IconBuilding, IconDownload, IconFileCheck, IconPlus, IconSchool } from '../ui/icons';
+import { IconEye, IconBriefcase, IconBuilding, IconDownload, IconFileCheck, IconPlus, IconSchool, IconChecks } from '../ui/icons';
 import dayjs from 'dayjs';
-import { api } from '../lib/api';
+import { api, saveFile } from '../lib/api';
 import { useAction, useApi } from '../lib/hooks';
 import { date, dateTime, fullName, initials, JURY, ROLES, TYPES } from '../lib/format';
 import { CountUp, Gauge } from '../ui/fx';
@@ -133,6 +134,7 @@ export function Overview() {
           </div>
         </>}
       </Loading>
+      <Activity />
     </Page>
   );
 }
@@ -173,7 +175,13 @@ export function Validations() {
   const loading = p.all.some((x) => x.loading);
 
   return (
-    <Page title="Validations" description="Les demandes qui attendent votre décision.">
+    <Page title="Validations" description="Les demandes qui attendent votre décision."
+      stats={[
+        { label: 'Étudiants', value: l.students.length, hint: 'comptes à valider' },
+        { label: 'Entreprises', value: l.companies.length, hint: 'comptes à valider' },
+        { label: 'Offres et conventions', value: l.offers.length + l.conventions.length, hint: 'à examiner' },
+        { label: 'Encadrement', value: l.supervisors.length + l.amendments.length, hint: 'affectations et avenants' },
+      ]}>
       <Tabs value={tab} onChange={(v) => setTab(v!)}>
         <Tabs.List>
           {tabs.map(([k, label]) => {
@@ -209,7 +217,15 @@ export function Validations() {
             : tab === 'offers' ? l.offers.map((o) => ({ id: o.id, name: o.titre, sub: o.entreprise?.raisonSociale, facts: [['Type', TYPES[o.type]], ['Lieu', o.lieu]], path: `/offres/${o.id}/validation`, reload: p.offers.reload, read: o }))
             : l.conventions.map((c) => ({ id: c.id, name: fullName(c.etudiant), sub: c.entreprise.raisonSociale, facts: [['Sujet', c.sujet], ['Numéro', c.numeroUnique]], path: `/conventions/${c.id}/validation`, reload: p.conventions.reload, read: { ...c, titre: c.sujet, description: c.missions } }));
           if (!requests.length) return <Card>{empty}</Card>;
+          const approveAll = () => confirm('Tout approuver', `${requests.length} comptes seront validés.`, async () => {
+            await run(async () => { for (const r of requests) await api.post(r.path, { approuver: true, motif: null }); }, 'Comptes approuvés.');
+            requests[0].reload();
+          });
           return (
+            <>
+            {['students', 'companies'].includes(tab) && requests.length > 1 && (
+              <Group justify="flex-end"><Button leftSection={<IconChecks size={16} />} loading={busy} onClick={approveAll}>Tout approuver ({requests.length})</Button></Group>
+            )}
             <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} className="stagger">
               {requests.map((r: any) => (
                 <Card key={`${tab}-${r.id}`} className="lift">
@@ -220,6 +236,7 @@ export function Validations() {
                 </Card>
               ))}
             </SimpleGrid>
+            </>
           );
         })()}
         {tab === 'supervisors' && <DataTable head={['Étudiant', 'Sujet', 'Encadrant à affecter']} empty={empty} rows={l.supervisors.map((c) => (
@@ -289,7 +306,14 @@ export function Defenses() {
   const { busy, run } = useAction();
   const waiting = (requests.data ?? []).filter((d) => d.statut === 'EN_ATTENTE');
   return (
-    <Page title="Soutenances" actions={<Button leftSection={<IconPlus size={16} />} onClick={() => setPlanning(true)}>Planifier</Button>}>
+    <Page title="Soutenances" description="Planning, jurys et procès-verbaux."
+      stats={[
+        { label: 'Planifiées', value: list.data?.length },
+        { label: 'PV validés', value: list.data?.filter((s) => s.pvValide).length },
+        { label: 'À venir', value: list.data?.filter((s) => dayjs(s.dateSoutenance).isAfter(dayjs())).length },
+        { label: 'Demandes de modification', value: waiting.length, hint: 'en attente' },
+      ]}
+      actions={<Button leftSection={<IconPlus size={16} />} onClick={() => setPlanning(true)}>Planifier</Button>}>
       {waiting.length > 0 && (
         <Card>
           <Title order={3} fz="md" mb="sm">Demandes de modification de note</Title>
@@ -327,7 +351,7 @@ export function Defenses() {
                     <SimpleGrid cols={{ base: 1, sm: 3 }} mt="md">{s.jury?.map((j: any) => <Field key={j.id} label={JURY[j.roleJury]}>{`${fullName(j.enseignant)} · ${j.note ?? '—'}`}</Field>)}</SimpleGrid>
                     <Group justify="flex-end" mt="md">
                       {s.pvValide
-                        ? <Button size="xs" variant="default" leftSection={<IconDownload size={14} />} onClick={() => run(() => api.download(`/soutenances/${s.id}/pv-pdf`, `pv-${s.id}.pdf`))}>Procès-verbal</Button>
+                        ? <Button size="xs" variant="default" leftSection={<IconEye size={14} />} onClick={() => run(() => api.download(`/soutenances/${s.id}/pv-pdf`, `pv-${s.id}.pdf`))}>Procès-verbal</Button>
                         : <Button size="xs" disabled={!complete || busy} title={complete ? undefined : 'Toutes les notes sont requises'}
                             onClick={() => confirm('Valider le PV', 'Les notes seront verrouillées.', async () => { if (await run(() => api.post(`/soutenances/${s.id}/valider-pv`), 'PV validé.')) list.reload(); })}>Valider le PV</Button>}
                     </Group>
@@ -374,19 +398,34 @@ function Parameter({ p, onSaved }: { p: any; onSaved: () => void }) {
 }
 
 export function Admin() {
-  const [tab, setTab] = useState('teachers');
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') ?? 'teachers');
+  const [role, setRole] = useState('');
   const [adding, setAdding] = useState(false);
   const teachers = useApi<any[]>('/coordinateur/enseignants');
   const accounts = useApi<any[]>('/coordinateur/comptes');
   const params = useApi<any[]>('/coordinateur/parametres');
   const history = useApi<any[]>('/coordinateur/historique');
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
   const { busy, run } = useAction();
   const form = useForm({ initialValues: { prenom: '', nom: '', email: '', password: '', telephone: '', departement: '', specialite: '' } });
-  const found = (accounts.data ?? []).filter((c) => `${fullName(c)} ${c.email}`.toLowerCase().includes(q.toLowerCase()));
+  const exportAccounts = () => {
+    const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""').replace(/^[=+\-@]/, "'$&")}"`;
+    const rows = [['Nom', 'E-mail', 'Rôle', 'Actif'], ...found.map((c) => [fullName(c), c.email, ROLES[c.role], c.actif ? 'Oui' : 'Non'])];
+    const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.map(cell).join(';')).join('\n')], { type: 'text/csv' }));
+    saveFile(url, 'comptes.csv');
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const found = (accounts.data ?? []).filter((c) => !role || c.role === role).filter((c) => `${fullName(c)} ${c.email}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <Page title="Administration" actions={tab === 'teachers' && <Button leftSection={<IconPlus size={16} />} onClick={() => setAdding(true)}>Ajouter un enseignant</Button>}>
+    <Page title="Administration" description="Comptes, règles et historique du département."
+      stats={[
+        { label: 'Enseignants', value: teachers.data?.length },
+        { label: 'Comptes', value: accounts.data?.length },
+        { label: 'Comptes actifs', value: accounts.data?.filter((c) => c.actif).length },
+        { label: 'Actions enregistrées', value: history.data?.length },
+      ]}
+      actions={tab === 'teachers' && <Button leftSection={<IconPlus size={16} />} onClick={() => setAdding(true)}>Ajouter un enseignant</Button>}>
       <Tabs value={tab} onChange={(v) => setTab(v!)}>
         <Tabs.List>
           <Tabs.Tab value="teachers">Enseignants</Tabs.Tab><Tabs.Tab value="accounts">Comptes</Tabs.Tab><Tabs.Tab value="params">Règles</Tabs.Tab><Tabs.Tab value="history">Historique</Tabs.Tab>
@@ -398,7 +437,7 @@ export function Admin() {
             {teachers.data.map((t) => (
               <Card key={t.id} className="lift" ta="center">
                 <Stack align="center" gap={6}>
-                  <Avatar size={68} radius={999} variant="gradient" gradient={{ from: 'var(--a)', to: 'var(--b)', deg: 135 }}>{initials(fullName(t))}</Avatar>
+                  <Avatar size={68} radius={999} variant="gradient" gradient={{ from: '#7a66f0', to: '#5a7cf0', deg: 135 }}>{initials(fullName(t))}</Avatar>
                   <Text fw={650} ff="heading" mt={4}>{fullName(t)}</Text>
                   <Badge variant="light">{t.specialite || t.departement || 'Enseignant'}</Badge>
                   <Text size="sm" c="dimmed" style={{ overflowWrap: 'anywhere' }}>{t.email}</Text>
@@ -410,7 +449,12 @@ export function Admin() {
         )}
       </Loading>}
       {tab === 'accounts' && <Loading {...accounts} hasData={!!accounts.data} retry={accounts.reload}>
-        <TextInput aria-label="Rechercher un compte" placeholder="Rechercher par nom ou e-mail" value={q} onChange={(e) => setQ(e.currentTarget.value)} />
+        <Group gap="xs">
+          <TextInput style={{ flex: 1, minWidth: 220 }} aria-label="Rechercher un compte" placeholder="Rechercher par nom ou e-mail" value={q} onChange={(e) => setQ(e.currentTarget.value)} />
+          <Select aria-label="Filtrer par rôle" placeholder="Tous les rôles" clearable value={role || null} onChange={(v) => setRole(v ?? '')}
+            data={['ETUDIANT', 'ENTREPRISE', 'ENSEIGNANT'].map((value) => ({ value, label: ROLES[value as keyof typeof ROLES] }))} />
+          <Button variant="default" leftSection={<IconDownload size={16} />} onClick={exportAccounts}>Exporter ({found.length})</Button>
+        </Group>
         <DataTable head={['Compte', 'Rôle', 'Actif']} minWidth={480} empty={<Empty title="Aucun compte trouvé" />} rows={found.map((c) => (
           <Table.Tr key={c.id}>
             <Table.Td><Person name={fullName(c) || c.email} sub={c.email} /></Table.Td><Table.Td>{ROLES[c.role]}</Table.Td>

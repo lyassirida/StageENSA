@@ -1,6 +1,7 @@
+import { Activity } from '../ui/dashboard';
 import { useState } from 'react';
 import { Badge, Button, Card, Drawer, Group, Modal, NumberInput, SimpleGrid, Stack, Text, Textarea, Title } from '@mantine/core';
-import { IconDownload } from '../ui/icons';
+import { IconEye, } from '../ui/icons';
 import { api } from '../lib/api';
 import { useAction, useApi } from '../lib/hooks';
 import { date, fullName, JURY } from '../lib/format';
@@ -13,7 +14,13 @@ export function Supervision() {
   const [open, setOpen] = useState<any>(null);
   const { run } = useAction();
   return (
-    <Page title="Vos encadrements" description="Les stagiaires que vous suivez cette année.">
+    <Page title="Vos encadrements" description="Les stagiaires que vous suivez cette année."
+      stats={[
+        { label: 'Stagiaires', value: list.data?.length },
+        { label: 'Stages signés', value: list.data?.filter((c) => c.statut === 'SIGNEE').length },
+        { label: 'PFE', value: list.data?.filter((c) => c.candidature?.offre?.type === 'PFE').length },
+        { label: 'Entreprises', value: new Set((list.data ?? []).map((c) => c.entreprise.id)).size },
+      ]}>
       <Loading {...list} hasData={!!list.data} retry={list.reload}>
         {!list.data?.length ? <Card><Empty title="Aucun stagiaire affecté" hint="Le coordinateur vous affecte les étudiants à encadrer." /></Card> : (
           <SimpleGrid cols={{ base: 1, md: 2 }} className="stagger">
@@ -28,12 +35,13 @@ export function Supervision() {
           </SimpleGrid>
         )}
       </Loading>
+      <Activity />
       <Drawer opened={!!open} onClose={() => setOpen(null)} title={open ? fullName(open.etudiant) : ''}>
         {open && (
           <Stack>
             <Field label="Missions">{open.missions}</Field>
             <Field label="Tuteur en entreprise">{[open.tuteurEntreprise, open.tuteurEmail, open.tuteurTelephone].filter(Boolean).join('\n')}</Field>
-            {open.pdfDisponible && <Button variant="default" leftSection={<IconDownload size={16} />} onClick={() => run(() => api.download(`/conventions/${open.id}/pdf`, `convention-${open.numeroUnique}.pdf`))}>Convention PDF</Button>}
+            {open.pdfDisponible && <Button variant="default" leftSection={<IconEye size={16} />} onClick={() => run(() => api.download(`/conventions/${open.id}/pdf`, `convention-${open.numeroUnique}.pdf`))}>Convention PDF</Button>}
             <Reports conventionId={open.id} mode="reviewer" />
           </Stack>
         )}
@@ -53,7 +61,13 @@ export function Juries() {
   const [newNote, setNewNote] = useState<number | string>('');
 
   return (
-    <Page title="Vos jurys" description="Saisissez votre note après chaque soutenance.">
+    <Page title="Vos jurys" description="Saisissez votre note après chaque soutenance."
+      stats={[
+        { label: 'Soutenances', value: list.data?.length },
+        { label: 'À noter', value: list.data?.filter((s) => s.jury?.some((j: any) => j.enseignant.id === user!.id && j.note == null)).length },
+        { label: 'PV validés', value: list.data?.filter((s) => s.pvValide).length },
+        { label: 'Demandes de modification', value: requests.data?.length },
+      ]}>
       <Loading {...list} hasData={!!list.data} retry={list.reload}>
         {!list.data?.length ? <Card><Empty title="Aucune soutenance prévue" /></Card> : list.data.map((s) => {
           const mine = s.jury?.find((j: any) => j.enseignant.id === user!.id);
@@ -81,7 +95,7 @@ export function Juries() {
                 ) : (
                   <Button variant="default" onClick={() => { setChange(s); setMotif(''); setNewNote(mine?.note ?? ''); }}>Demander une modification de note</Button>
                 )}
-                {s.pvValide && <Button variant="subtle" leftSection={<IconDownload size={16} />} onClick={() => run(() => api.download(`/soutenances/${s.id}/pv-pdf`, `pv-${s.id}.pdf`))}>Procès-verbal</Button>}
+                {s.pvValide && <Button variant="subtle" leftSection={<IconEye size={16} />} onClick={() => run(() => api.download(`/soutenances/${s.id}/pv-pdf`, `pv-${s.id}.pdf`))}>Procès-verbal</Button>}
               </Group>
             </Card>
           );

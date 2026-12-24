@@ -1,3 +1,5 @@
+import Agenda from '../pages/agenda';
+import { PdfViewer } from '../ui/pdf';
 import { Center, Loader } from '@mantine/core';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth';
@@ -31,10 +33,12 @@ export default function App() {
   return (
     <NotificationProvider>
       <Shell>
+        <PdfViewer />
         <Routes>
           {Object.entries(ROUTES[user.role]).map(([path, Component]) => <Route key={path} path={path} element={<Component />} />)}
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/compte" element={<Account />} />
+          <Route path="/agenda" element={<Agenda />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Shell>

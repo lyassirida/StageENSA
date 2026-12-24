@@ -1,14 +1,15 @@
+import { Activity, type Stat } from '../ui/dashboard';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Alert, Avatar, Badge, Button, Card, Drawer, FileInput, Group, Pagination, Select, SimpleGrid, Stack, Stepper, Tabs, Text, TextInput,
+  ActionIcon, Alert, Avatar, Badge, Button, Card, Drawer, FileInput, Group, Pagination, Select, SimpleGrid, Stack, Stepper, Tabs, Text, TextInput,
   Textarea, ThemeIcon, Title,
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { IconArrowRight, IconClock, IconDownload, IconMapPin, IconSearch } from '../ui/icons';
+import { IconEye, IconArrowRight, IconClock, IconMapPin, IconSearch, IconStar, IconStarFilled } from '../ui/icons';
 import { api } from '../lib/api';
 import { useAction, useApi } from '../lib/hooks';
-import { date, dateTime, fullName, initials, TYPES } from '../lib/format';
+import { date, dateTime, fullName, initials, TYPES, STATUS } from '../lib/format';
 import { useAuth } from '../app/auth';
 import { confirm, Empty, Field, Loading, Page, PdfPicker, Status } from '../ui';
 import { Amendments, Reports } from '../ui/internship';
@@ -33,7 +34,13 @@ export function Home() {
       : { title: 'Trouvez votre stage', text: 'Parcourez les offres publiées pour votre filière et postulez avec votre CV.', to: '/offres', cta: 'Voir les offres' };
 
   return (
-    <Page title={`Bonjour ${user!.prenom}`} description="Voici où vous en êtes.">
+    <Page title={`Bonjour ${user!.prenom}`} description="Voici où vous en êtes."
+      stats={[
+        { label: 'Candidatures en cours', value: active, hint: `sur ${due.data?.maxCandidaturesActives ?? '—'} autorisées` },
+        { label: 'Candidatures envoyées', value: apps.data?.length ?? 0, hint: 'depuis le début de l\'année' },
+        { label: 'Entretiens', value: apps.data?.filter((c) => c.statut === 'ENTRETIEN').length ?? 0, hint: 'à préparer' },
+        { label: 'Convention', value: conv ? STATUS[conv.statut]?.[0] : 'Aucune', hint: conv?.entreprise?.raisonSociale ?? 'pas encore de stage' },
+      ]}>
       {user!.validee === false && <Alert color="yellow">Votre compte attend la validation du coordinateur.</Alert>}
       <Card padding="xl">
         <div className="eyebrow">Prochaine étape</div>
@@ -53,11 +60,7 @@ export function Home() {
           ))}
         </SimpleGrid>
       </Card>
-      <SimpleGrid cols={{ base: 1, sm: 3 }}>
-        <Card><div className="eyebrow">En cours</div><Text fz={40} fw={650} ff="heading" className="tnum">{active}<Text span c="dimmed" fz="lg"> / {due.data?.maxCandidaturesActives ?? '—'}</Text></Text></Card>
-        <Card><div className="eyebrow">Envoyées</div><Text fz={40} fw={650} ff="heading" className="tnum">{apps.data?.length ?? 0}</Text></Card>
-        <Card><div className="eyebrow">Convention</div><Group h={62}>{conv ? <Status value={conv.statut} /> : <Text fw={600}>Pas encore</Text>}</Group></Card>
-      </SimpleGrid>
+      <SimpleGrid cols={{ base: 1, md: 2 }} style={{ alignItems: 'start' }}>
       <Card>
         <Title order={3} fz="md" mb="sm">Échéances</Title>
         <Loading {...due} hasData={!!due.data} retry={due.reload}>
@@ -74,12 +77,24 @@ export function Home() {
           )}
         </Loading>
       </Card>
+        <Activity />
+      </SimpleGrid>
     </Page>
   );
 }
 
 export function Offers() {
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
+  const { user } = useAuth();
+  const storage = `stage-favoris-${user!.id}`;
+  const [favorites, setFavorites] = useState<Record<number, any>>(() => JSON.parse(localStorage.getItem(storage) ?? '{}'));
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const toggleFavorite = (o: any) => setFavorites((current) => {
+    const next = { ...current };
+    if (next[o.id]) delete next[o.id]; else next[o.id] = o;
+    localStorage.setItem(storage, JSON.stringify(next));
+    return next;
+  });
   const [ville, setVille] = useState('');
   const [entreprise, setEntreprise] = useState('');
   const [competence, setCompetence] = useState('');
@@ -90,11 +105,20 @@ export function Offers() {
   const params = new URLSearchParams({ page: String(page - 1), size: '9' });
   Object.entries({ ...filters, type: type ?? '' }).forEach(([k, v]) => v.trim() && params.set(k, v.trim()));
   const list = useApi(`/offres/catalogue?${params}`);
-  const offers: any[] = list.data?.content ?? [];
+  const offers: any[] = onlyFavorites ? Object.values(favorites) : list.data?.content ?? [];
   const change = (set: (v: string) => void) => (e: { currentTarget: { value: string } }) => { set(e.currentTarget.value); setPage(1); };
 
   return (
-    <Page title="Offres de stage" description="Les offres publiées pour votre filière.">
+    <Page title="Offres de stage" description="Les offres publiées pour votre filière."
+      actions={<Button variant={onlyFavorites ? 'filled' : 'default'} leftSection={<IconStar size={16} />} onClick={() => setOnlyFavorites((v) => !v)}>
+        Mes favoris ({Object.keys(favorites).length})
+      </Button>}
+      stats={[
+        { label: 'Offres ouvertes', value: list.data?.totalElements ?? offers.length, hint: 'pour votre filière' },
+        { label: 'Entreprises', value: new Set(offers.map((o) => o.entreprise?.id)).size, hint: 'sur cette page' },
+        { label: 'Villes', value: new Set(offers.map((o) => o.lieu)).size, hint: 'sur cette page' },
+        { label: 'Places', value: offers.reduce((n, o) => n + (o.nombrePlaces ?? 0), 0), hint: 'sur cette page' },
+      ]}>
       <SimpleGrid cols={{ base: 1, sm: 2, md: 5 }}>
         <TextInput aria-label="Rechercher" placeholder="Rechercher" leftSection={<IconSearch size={16} />} value={q} onChange={change(setQ)} />
         <Select aria-label="Type" placeholder="Tous les types" clearable value={type} onChange={(v) => { setType(v); setPage(1); }}
@@ -107,9 +131,10 @@ export function Offers() {
         {offers.length === 0 ? <Card><Empty title="Aucune offre ne correspond" hint="Essayez d'élargir vos filtres." /></Card> : (
           <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} className="stagger">
             {offers.map((o) => (
-              <Card key={o.id} component="button" type="button" className="clickable lift" ta="left" onClick={() => setOpen(o)}>
+              <div key={o.id} className="fav">
+              <Card component="button" type="button" className="clickable lift" ta="left" onClick={() => setOpen(o)}>
                 <Group justify="space-between" mb="lg" wrap="nowrap">
-                  <Avatar radius={16} size={48} variant="gradient" gradient={{ from: '#8272f4', to: '#4ecbdc', deg: 135 }}>{initials(o.entreprise?.raisonSociale ?? '?')}</Avatar>
+                  <Avatar radius={16} size={48} variant="gradient" gradient={{ from: '#7a66f0', to: '#5a7cf0', deg: 135 }}>{initials(o.entreprise?.raisonSociale ?? '?')}</Avatar>
                   <Badge variant="light">{TYPES[o.type]}</Badge>
                 </Group>
                 <Text fw={600} fz="lg" lh={1.3} ff="heading">{o.titre}</Text>
@@ -118,17 +143,28 @@ export function Offers() {
                   <Group gap={4}><IconMapPin size={14} opacity={0.6} /><Text size="sm">{o.lieu}</Text></Group>
                   <Text size="sm" c="dimmed">{o.dureeMois} mois</Text>
                 </Group>
+                {o.dateLimite && <Deadline value={o.dateLimite} />}
               </Card>
+              <ActionIcon className="fav-btn" variant="subtle" color={favorites[o.id] ? 'yellow' : 'gray'} aria-pressed={!!favorites[o.id]}
+                aria-label={favorites[o.id] ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => toggleFavorite(o)}>
+                {favorites[o.id] ? <IconStarFilled size={18} /> : <IconStar size={18} />}
+              </ActionIcon>
+              </div>
             ))}
           </SimpleGrid>
         )}
-        {list.data?.totalPages > 1 && <Group justify="center"><Pagination total={list.data.totalPages} value={page} onChange={setPage} /></Group>}
+        {!onlyFavorites && list.data?.totalPages > 1 && <Group justify="center"><Pagination total={list.data.totalPages} value={page} onChange={setPage} /></Group>}
       </Loading>
       <Drawer opened={!!open} onClose={() => setOpen(null)} title={open?.entreprise?.raisonSociale}>
         {open && <Offer offer={open} onApplied={() => setOpen(null)} />}
       </Drawer>
     </Page>
   );
+}
+
+function Deadline({ value }: { value: string }) {
+  const days = Math.ceil((new Date(value).getTime() - Date.now()) / 864e5);
+  return <Text size="xs" mt={8} c={days <= 7 ? 'orange' : 'dimmed'}>{days < 0 ? 'Candidatures closes' : days === 0 ? "Dernier jour pour candidater" : `Encore ${days} jour${days > 1 ? 's' : ''} pour candidater`}</Text>;
 }
 
 function Offer({ offer, onApplied }: { offer: any; onApplied: () => void }) {
@@ -174,7 +210,13 @@ export function Applications() {
   const act = async (path: string, ok: string) => { if (await run(() => api.post(path), ok)) list.reload(); };
 
   return (
-    <Page title="Mes candidatures">
+    <Page title="Mes candidatures" description="Le parcours de chacune de vos demandes."
+      stats={[
+        { label: 'Envoyées', value: list.data?.length },
+        { label: 'En cours', value: list.data?.filter((c) => ACTIVE.includes(c.statut)).length },
+        { label: 'Entretiens', value: list.data?.filter((c) => c.statut === 'ENTRETIEN').length },
+        { label: 'Acceptées', value: list.data?.filter((c) => ['ACCEPTEE', 'CONFIRMEE'].includes(c.statut)).length },
+      ]}>
       <Tabs value={tab} onChange={(v) => setTab(v!)}>
         <Tabs.List>
           <Tabs.Tab value="all">Toutes</Tabs.Tab><Tabs.Tab value="active">En cours</Tabs.Tab><Tabs.Tab value="closed">Terminées</Tabs.Tab>
@@ -232,7 +274,7 @@ export function Internship() {
   const ev = evaluation.data;
 
   return (
-    <Page title="Mon stage">
+    <Page title="Mon stage" description="Convention, rapports et soutenance au même endroit.">
       <Loading {...list} hasData={!!list.data} retry={list.reload}>
         {!c ? (
           <Card><Empty title="Pas encore de convention" hint="Elle est créée dès que vous confirmez un stage accepté." action={<Button component={Link} to="/candidatures" variant="light" mt="sm">Mes candidatures</Button>} /></Card>
@@ -256,8 +298,8 @@ export function Internship() {
                 <Field label="Encadrant">{c.encadrant ? fullName(c.encadrant) : 'Pas encore affecté'}</Field>
               </SimpleGrid>
               <Group mt="lg">
-                {c.pdfDisponible && <Button variant="default" leftSection={<IconDownload size={16} />} onClick={() => run(() => api.download(`/conventions/${c.id}/pdf`, `convention-${c.numeroUnique}.pdf`))}>Convention PDF</Button>}
-                {c.signedPdfDisponible && <Button variant="default" leftSection={<IconDownload size={16} />} onClick={() => run(() => api.download(`/conventions/${c.id}/pdf-signe`, `convention-signee-${c.numeroUnique}.pdf`))}>Version signée</Button>}
+                {c.pdfDisponible && <Button variant="default" leftSection={<IconEye size={16} />} onClick={() => run(() => api.download(`/conventions/${c.id}/pdf`, `convention-${c.numeroUnique}.pdf`))}>Convention PDF</Button>}
+                {c.signedPdfDisponible && <Button variant="default" leftSection={<IconEye size={16} />} onClick={() => run(() => api.download(`/conventions/${c.id}/pdf-signe`, `convention-signee-${c.numeroUnique}.pdf`))}>Version signée</Button>}
                 {c.statut === 'VALIDEE' && <PdfPicker label="Déposer la convention signée" loading={busy} onPick={async (file) => {
                   const d = new FormData(); d.append('file', file);
                   if (await run(() => api.post(`/conventions/${c.id}/signer`, d), 'Convention déposée.')) list.reload();

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Avatar, Badge, Button, Card, Group, Modal, SimpleGrid, Stack, Text, TextInput, Textarea, Title } from '@mantine/core';
+import { Avatar, Badge, Button, Card, Group, SimpleGrid, Stack, Text, TextInput, Textarea, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
-import { IconDownload, IconFileText, IconPencil } from '../ui/icons';
+import { IconEye, IconPencil } from '../ui/icons';
 import { api } from '../lib/api';
 import { useAction, useApi } from '../lib/hooks';
 import { dateTime, initials, ROLES } from '../lib/format';
@@ -71,22 +71,6 @@ export function Account() {
   const me = useApi('/auth/me');
   const { busy, run } = useAction();
   const [editing, setEditing] = useState(false);
-  const [cvPreviewUrl, setCvPreviewUrl] = useState<string | null>(null);
-  const openCvPreview = async () => {
-    await run(async () => {
-      const res = await fetch('/api/auth/profil/etudiant/cv/preview', { credentials: 'include' });
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        throw new Error(data?.message || `Impossible d'afficher le CV (${res.status}).`);
-      }
-      const blob = await res.blob();
-      setCvPreviewUrl(URL.createObjectURL(blob));
-    });
-  };
-  const closeCvPreview = () => {
-    if (cvPreviewUrl) URL.revokeObjectURL(cvPreviewUrl);
-    setCvPreviewUrl(null);
-  };
   const role = user!.role;
   const fields = EDITABLE[role];
   const form = useForm<Record<string, string>>({ initialValues: {} });
@@ -158,11 +142,8 @@ export function Account() {
                       if (await run(() => api.post('/auth/profil/etudiant/cv', data), 'CV enregistré.')) me.reload();
                     }} />
                     {p.cvDisponible ? (
-                      <>
-                        <Button variant="light" leftSection={<IconFileText size={16} />} loading={busy} onClick={openCvPreview}>Aperçu</Button>
-                        <Button variant="default" leftSection={<IconDownload size={16} />}
-                          onClick={() => run(() => api.download('/auth/profil/etudiant/cv/download', 'mon-cv.pdf'))}>Télécharger</Button>
-                      </>
+                      <Button variant="default" leftSection={<IconEye size={16} />}
+                        onClick={() => run(() => api.download('/auth/profil/etudiant/cv/download', 'mon-cv.pdf'))}>Voir mon CV</Button>
                     ) : (
                       <Text size="sm" c="dimmed">Aucun CV déposé pour le moment.</Text>
                     )}
@@ -173,11 +154,6 @@ export function Account() {
           </SimpleGrid>
         )}
       </Loading>
-      <Modal opened={!!cvPreviewUrl} onClose={closeCvPreview} title="Aperçu du CV" size="xl">
-        {cvPreviewUrl && (
-          <iframe src={cvPreviewUrl} title="Aperçu du CV" style={{ width: '100%', height: '72vh', border: 0, borderRadius: 8 }} />
-        )}
-      </Modal>
     </Page>
   );
 }

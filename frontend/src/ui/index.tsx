@@ -5,28 +5,25 @@ import {
 import { modals } from '@mantine/modals';
 import { IconAlertCircle, IconInbox, IconUpload } from './icons';
 import { useLocation } from 'react-router-dom';
-import { useAuth } from '../app/auth';
 import { date, initials, STATUS } from '../lib/format';
-import { Art, sectionFor } from './fx';
+import { kickerFor } from './fx';
+import { Stats, type Stat } from './dashboard';
 
-export function Page({ title, description, actions, children }: {
-  title: string; description?: ReactNode; actions?: ReactNode; children: ReactNode;
+export function Page({ title, description, actions, stats, children }: {
+  title: string; description?: ReactNode; actions?: ReactNode; stats?: Stat[]; children: ReactNode;
 }) {
-  const { user } = useAuth();
   const { pathname } = useLocation();
-  const section = sectionFor(user!.role, pathname);
-  const Icon = section.icon;
   return (
     <Stack gap="xl" maw={1160} mx="auto" className="page">
-      <header className="hero">
-        <Art kind={section.art} />
-        <div className="hero-icon"><Icon size={30} stroke={1.7} /></div>
-        <div className="hero-text">
-          <Title order={1} fz={{ base: 28, sm: 40 }} lh={1.1}>{title}</Title>
-          {description && <Text mt={6} opacity={0.85}>{description}</Text>}
+      <header className="head">
+        <div>
+          <span className="kicker">{kickerFor(pathname)}</span>
+          <Title order={1} fz={{ base: 28, sm: 38 }} lh={1.15} mt={10} className="grad-text">{title}</Title>
+          {description && <Text mt={4} c="dimmed">{description}</Text>}
         </div>
-        {actions && <Group gap="xs" className="hero-actions">{actions}</Group>}
+        {actions && <Group gap="xs">{actions}</Group>}
       </header>
+      {stats && <Stats items={stats} />}
       {children}
     </Stack>
   );
@@ -64,7 +61,7 @@ export function Status({ value }: { value?: string }) {
 export function Person({ name, sub }: { name: string; sub?: ReactNode }) {
   return (
     <Group gap="sm" wrap="nowrap">
-      <Avatar radius={14} size={40} variant="gradient" gradient={{ from: 'var(--a)', to: 'var(--b)', deg: 135 }}>{initials(name)}</Avatar>
+      <Avatar radius={14} size={40} variant="gradient" gradient={{ from: '#7a66f0', to: '#5a7cf0', deg: 135 }}>{initials(name)}</Avatar>
       <div style={{ minWidth: 0 }}>
         <Text size="sm" fw={600}>{name}</Text>
         {sub && <Text size="xs" c="dimmed">{sub}</Text>}
