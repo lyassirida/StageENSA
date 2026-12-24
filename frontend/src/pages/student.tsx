@@ -81,24 +81,26 @@ export function Home() {
 export function Offers() {
   const [q, setQ] = useState('');
   const [ville, setVille] = useState('');
+  const [entreprise, setEntreprise] = useState('');
   const [competence, setCompetence] = useState('');
   const [type, setType] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<any>(null);
-  const [filters] = useDebouncedValue({ q, ville, competence }, 300);
+  const [filters] = useDebouncedValue({ q, ville, entreprise, competence }, 300);
   const params = new URLSearchParams({ page: String(page - 1), size: '9' });
-  Object.entries({ ...filters, type: type ?? '' }).forEach(([k, v]) => v && params.set(k, v));
+  Object.entries({ ...filters, type: type ?? '' }).forEach(([k, v]) => v.trim() && params.set(k, v.trim()));
   const list = useApi(`/offres/catalogue?${params}`);
   const offers: any[] = list.data?.content ?? [];
   const change = (set: (v: string) => void) => (e: { currentTarget: { value: string } }) => { set(e.currentTarget.value); setPage(1); };
 
   return (
     <Page title="Offres de stage" description="Les offres publiées pour votre filière.">
-      <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }}>
+      <SimpleGrid cols={{ base: 1, sm: 2, md: 5 }}>
         <TextInput aria-label="Rechercher" placeholder="Rechercher" leftSection={<IconSearch size={16} />} value={q} onChange={change(setQ)} />
         <Select aria-label="Type" placeholder="Tous les types" clearable value={type} onChange={(v) => { setType(v); setPage(1); }}
           data={Object.entries(TYPES).map(([value, label]) => ({ value, label }))} />
         <TextInput aria-label="Ville" placeholder="Ville" value={ville} onChange={change(setVille)} />
+        <TextInput aria-label="Entreprise" placeholder="Entreprise" value={entreprise} onChange={change(setEntreprise)} />
         <TextInput aria-label="Compétence" placeholder="Compétence" value={competence} onChange={change(setCompetence)} />
       </SimpleGrid>
       <Loading {...list} hasData={!!list.data} retry={list.reload}>
@@ -270,7 +272,7 @@ export function Internship() {
                     <Field label="Date">{date(s.dateSoutenance)} à {s.heureDebut?.slice(0, 5)}</Field>
                     <Field label="Salle">{s.salle?.nom}</Field>
                     <Field label="Jury">{s.jury?.map((j: any) => fullName(j.enseignant)).join('\n')}</Field>
-                    <Field label="Résultat">{s.pvValide ? `${s.noteFinale}/20 · ${s.mention}` : 'En attente du PV'}</Field>
+                    <Field label="Résultat">{s.pvValide ? (s.noteFinale != null ? `${s.noteFinale}/20${s.mention ? ` · ${s.mention}` : ''}` : "En attente de l'évaluation du tuteur entreprise") : 'En attente du PV'}</Field>
                   </SimpleGrid>
                   {s.pvValide && <Button mt="md" variant="default" onClick={() => run(() => api.download(`/soutenances/${s.id}/pv-pdf`, 'proces-verbal.pdf'))}>Procès-verbal</Button>}
                 </Card>}

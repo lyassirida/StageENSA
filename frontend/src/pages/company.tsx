@@ -20,6 +20,8 @@ const iso = (d: Date | null) => (d ? dayjs(d).format('YYYY-MM-DD') : null);
 function OfferForm({ offer, onSaved }: { offer: any; onSaved: () => void }) {
   const refs = useApi('/public/referentiels');
   const { busy, run } = useAction();
+  const isPublishedEdit = offer.statut === 'PUBLIEE';
+  const isRefusedEdit = offer.statut === 'REFUSEE';
   const form = useForm({
     initialValues: {
       titre: offer.titre ?? '', type: offer.type ?? 'PFE', lieu: offer.lieu ?? '', dureeMois: offer.dureeMois ?? 4,
@@ -32,33 +34,60 @@ function OfferForm({ offer, onSaved }: { offer: any; onSaved: () => void }) {
   const save = async (soumettre: boolean) => {
     if (form.validate().hasErrors) return;
     const v = form.values;
-    const body = { ...v, dateDebut: iso(v.dateDebut), dateFin: iso(v.dateFin), dateLimite: iso(v.dateLimite), filiereIds: v.filiereIds.map(Number), soumettre };
+    const body = isPublishedEdit
+      ? { descriptionComplementaire: v.descriptionComplementaire, dateLimite: iso(v.dateLimite) }
+      : { ...v, dateDebut: iso(v.dateDebut), dateFin: iso(v.dateFin), dateLimite: iso(v.dateLimite), filiereIds: v.filiereIds.map(Number), soumettre };
+    const successMsg = isPublishedEdit
+      ? 'Offre publiée mise à jour (RG12).'
+      : isRefusedEdit
+        ? 'Offre corrigée et remise en brouillon (RG9). Vous pouvez maintenant la soumettre.'
+        : soumettre
+          ? 'Offre envoyée en validation.'
+          : 'Brouillon enregistré.';
     const ok = await run(async () => {
       if (!offer.id) return api.post('/offres', body);
       await api.put(`/offres/${offer.id}`, body);
-      if (soumettre) await api.post(`/offres/${offer.id}/soumettre`);
-    }, soumettre ? 'Offre envoyée en validation.' : 'Brouillon enregistré.');
+      if (soumettre && !isPublishedEdit && !isRefusedEdit) await api.post(`/offres/${offer.id}/soumettre`);
+    }, successMsg);
     if (ok) onSaved();
   };
   return (
     <Stack>
-      <TextInput label="Intitulé du poste" required {...form.getInputProps('titre')} />
+      {isPublishedEdit && (
+        <Alert color="yellow">
+          Offre publiée (RG12) : seuls la <strong>description complémentaire</strong> et la <strong>date limite</strong> peuvent être modifiés.
+        </Alert>
+      )}
+      {isRefusedEdit && (
+        <Alert color="red" title="Offre refusée (RG9)">
+          {offer.motifRefus ? `Motif : ${offer.motifRefus}. ` : ''}Enregistrer la correction remet l'offre en brouillon avant une nouvelle soumission.
+        </Alert>
+      )}
+      <TextInput label="Intitulé du poste" required disabled={isPublishedEdit} {...form.getInputProps('titre')} />
       <SimpleGrid cols={2}>
-        <Select label="Type" allowDeselect={false} data={Object.entries(TYPES).map(([value, label]) => ({ value, label }))} {...form.getInputProps('type')} />
-        <TextInput label="Lieu" {...form.getInputProps('lieu')} />
-        <NumberInput label="Durée (mois)" min={1} max={12} {...form.getInputProps('dureeMois')} />
-        <NumberInput label="Postes" min={1} {...form.getInputProps('nombrePlaces')} />
-        <DateInput label="Début" valueFormat="D MMMM YYYY" {...form.getInputProps('dateDebut')} />
-        <DateInput label="Fin" valueFormat="D MMMM YYYY" {...form.getInputProps('dateFin')} />
+        <Select label="Type" allowDeselect={false} disabled={isPublishedEdit} data={Object.entries(TYPES).map(([value, label]) => ({ value, label }))} {...form.getInputProps('type')} />
+        <TextInput label="Lieu" disabled={isPublishedEdit} {...form.getInputProps('lieu')} />
+        <NumberInput label="Durée (mois)" min={1} max={12} disabled={isPublishedEdit} {...form.getInputProps('dureeMois')} />
+        <NumberInput label="Postes" min={1} disabled={isPublishedEdit} {...form.getInputProps('nombrePlaces')} />
+        <DateInput label="Début" valueFormat="D MMMM YYYY" disabled={isPublishedEdit} {...form.getInputProps('dateDebut')} />
+        <DateInput label="Fin" valueFormat="D MMMM YYYY" disabled={isPublishedEdit} {...form.getInputProps('dateFin')} />
       </SimpleGrid>
       <DateInput label="Date limite de candidature" valueFormat="D MMMM YYYY" {...form.getInputProps('dateLimite')} />
-      <MultiSelect label="Filières concernées" searchable hidePickedOptions data={(refs.data?.filieres ?? []).map((f: any) => ({ value: String(f.id), label: f.code }))} {...form.getInputProps('filiereIds')} />
-      <Textarea label="Description" autosize minRows={4} {...form.getInputProps('description')} />
-      <Textarea label="Compétences demandées" autosize minRows={2} {...form.getInputProps('competencesDemandees')} />
+      <MultiSelect label="Filières concernées" searchable hidePickedOptions disabled={isPublishedEdit} data={(refs.data?.filieres ?? []).map((f: any) => ({ value: String(f.id), label: f.code }))} {...form.getInputProps('filiereIds')} />
+      <Textarea label="Description" autosize minRows={4} disabled={isPublishedEdit} {...form.getInputProps('description')} />
+      <Textarea label="Compétences demandées" autosize minRows={2} disabled={isPublishedEdit} {...form.getInputProps('competencesDemandees')} />
       <Textarea label="Compléments (facultatif)" autosize minRows={2} {...form.getInputProps('descriptionComplementaire')} />
       <Group justify="flex-end">
-        <Button variant="default" disabled={busy} onClick={() => save(false)}>Enregistrer le brouillon</Button>
-        <Button loading={busy} onClick={() => save(true)}>Envoyer en validation</Button>
+        {isPublishedEdit ? (
+          <Button loading={busy} onClick={() => save(false)}>Enregistrer les modifications</Button>
+        ) : isRefusedEdit ? (
+          <Button loading={busy} onClick={() => save(false)}>Corriger et remettre en brouillon</Button>
+        ) : (
+          <>
+            <Button variant="default" disabled={busy} onClick={() => save(false)}>Enregistrer le brouillon</Button>
+            <Button loading={busy} onClick={() => save(true)}>Envoyer en validation</Button>
+          </>
+        )}
       </Group>
     </Stack>
   );
@@ -86,8 +115,10 @@ export function CompanyOffers() {
                     <Menu position="bottom-end">
                       <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label="Actions"><IconDots size={18} /></ActionIcon></Menu.Target>
                       <Menu.Dropdown>
-                        <Menu.Item onClick={() => setEditing(o)}>Modifier</Menu.Item>
-                        {['BROUILLON', 'REFUSEE'].includes(o.statut) && <Menu.Item onClick={() => act(() => api.post(`/offres/${o.id}/soumettre`), 'Offre envoyée en validation.')}>Envoyer en validation</Menu.Item>}
+                        <Menu.Item onClick={() => setEditing(o)}>
+                          {o.statut === 'REFUSEE' ? 'Corriger (RG9)' : o.statut === 'PUBLIEE' ? 'Modifier (RG12)' : 'Modifier'}
+                        </Menu.Item>
+                        {o.statut === 'BROUILLON' && <Menu.Item onClick={() => act(() => api.post(`/offres/${o.id}/soumettre`), 'Offre envoyée en validation.')}>Envoyer en validation</Menu.Item>}
                         <Menu.Item color="red" onClick={() => confirm('Retirer cette offre', 'Elle sera supprimée, ou clôturée si elle a déjà des candidatures.', () => act(() => api.del(`/offres/${o.id}`), 'Offre retirée.'), true)}>Supprimer / clôturer</Menu.Item>
                       </Menu.Dropdown>
                     </Menu>

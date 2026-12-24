@@ -149,17 +149,26 @@ function Decision({ approve, reject, busy, label = 'Approuver' }: { approve: () 
 export function Validations() {
   const p = usePending();
   const teachers = useApi<any[]>('/coordinateur/enseignants');
+  const allOffers = useApi<any[]>('/offres/toutes');
+  const [offerQuery, setOfferQuery] = useState('');
+  const [offerStatus, setOfferStatus] = useState<string | null>(null);
   const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') ?? 'students');
   const [open, setOpen] = useState<any>(null);
   const { busy, run } = useAction();
   const decide = async (path: string, approuver: boolean, motif: string | null, reload: () => void) => {
-    if (await run(() => api.post(path, { approuver, motif }), approuver ? 'Approuvé.' : 'Refusé.')) { reload(); setOpen(null); }
+    if (await run(() => api.post(path, { approuver, motif }), approuver ? 'Approuvé.' : 'Refusé.')) { reload(); allOffers.reload(); setOpen(null); }
   };
   const buttons = (path: string, reload: () => void) => (
     <Decision busy={busy} approve={() => decide(path, true, null, reload)} reject={(m) => decide(path, false, m, reload)} />
   );
   const l = p.lists;
-  const tabs = [['students', 'Étudiants'], ['companies', 'Entreprises'], ['offers', 'Offres'], ['conventions', 'Conventions'], ['supervisors', 'Encadrants'], ['amendments', 'Avenants']] as const;
+  const filteredOffers = (allOffers.data ?? []).filter((o) => {
+    if (offerStatus && o.statut !== offerStatus) return false;
+    const q = offerQuery.trim().toLowerCase();
+    if (!q) return true;
+    return [o.titre, o.entreprise?.raisonSociale, o.lieu, o.type].filter(Boolean).some((x) => String(x).toLowerCase().includes(q));
+  });
+  const tabs = [['students', 'Étudiants'], ['companies', 'Entreprises'], ['offers', 'Offres'], ['allOffers', 'Toutes les offres'], ['conventions', 'Conventions'], ['supervisors', 'Encadrants'], ['amendments', 'Avenants']] as const;
   const empty = <Empty title="Tout est à jour" hint="Aucun élément en attente dans cette catégorie." />;
   const loading = p.all.some((x) => x.loading);
 
@@ -167,10 +176,33 @@ export function Validations() {
     <Page title="Validations" description="Les demandes qui attendent votre décision.">
       <Tabs value={tab} onChange={(v) => setTab(v!)}>
         <Tabs.List>
-          {tabs.map(([k, label]) => <Tabs.Tab key={k} value={k} rightSection={l[k].length ? <Badge size="sm" circle={l[k].length < 10}>{l[k].length}</Badge> : null}>{label}</Tabs.Tab>)}
+          {tabs.map(([k, label]) => {
+            const count = k === 'allOffers' ? 0 : l[k].length;
+            return <Tabs.Tab key={k} value={k} rightSection={count ? <Badge size="sm" circle={count < 10}>{count}</Badge> : null}>{label}</Tabs.Tab>;
+          })}
         </Tabs.List>
       </Tabs>
-      <Loading loading={loading} hasData={p.all.every((x) => x.data)} error={p.all.find((x) => x.error)?.error} retry={() => p.all.forEach((x) => x.reload())}>
+      {tab === 'allOffers' && (
+        <Loading {...allOffers} hasData={!!allOffers.data} retry={allOffers.reload}>
+          <Group>
+            <TextInput aria-label="Rechercher une offre" placeholder="Rechercher titre, entreprise, lieu..." value={offerQuery} onChange={(e) => setOfferQuery(e.currentTarget.value)} style={{ flex: 1, minWidth: 220 }} />
+            <Select aria-label="Statut" placeholder="Tous les statuts" clearable w={190} value={offerStatus} onChange={setOfferStatus}
+              data={(['BROUILLON', 'EN_ATTENTE', 'PUBLIEE', 'REFUSEE', 'CLOTUREE'] as const).map((value) => ({ value, label: value.replace(/_/g, ' ') }))} />
+          </Group>
+          <DataTable head={['Offre', 'Entreprise', 'Type', 'Lieu', 'Date limite', 'Statut', '']} empty={<Empty title="Aucune offre trouvée" />} rows={filteredOffers.map((o) => (
+            <Table.Tr key={o.id}>
+              <Table.Td><Text size="sm" fw={600}>{o.titre}</Text></Table.Td>
+              <Table.Td><Text size="sm">{o.entreprise?.raisonSociale ?? '—'}</Text></Table.Td>
+              <Table.Td><Badge variant="light">{TYPES[o.type] ?? o.type}</Badge></Table.Td>
+              <Table.Td><Text size="sm">{o.lieu ?? '—'}</Text></Table.Td>
+              <Table.Td><Text size="sm">{date(o.dateLimite)}</Text></Table.Td>
+              <Table.Td><Status value={o.statut} /></Table.Td>
+              <Table.Td ta="right"><Button size="compact-sm" variant="subtle" onClick={() => setOpen(o)}>Détail</Button></Table.Td>
+            </Table.Tr>
+          ))} />
+        </Loading>
+      )}
+      {tab !== 'allOffers' && <Loading loading={loading} hasData={p.all.every((x) => x.data)} error={p.all.find((x) => x.error)?.error} retry={() => p.all.forEach((x) => x.reload())}>
         {['students', 'companies', 'offers', 'conventions'].includes(tab) && (() => {
           const requests = tab === 'students' ? l.students.map((s) => ({ id: s.id, name: fullName(s), sub: s.email, facts: [['Numéro', s.numeroEtudiant], ['Année', s.anneeEtude]], path: `/coordinateur/etudiants/${s.id}/validation`, reload: p.students.reload }))
             : tab === 'companies' ? l.companies.map((c) => ({ id: c.id, name: c.raisonSociale, sub: c.email, facts: [['Secteur', c.secteur], ['Ville', c.ville], ['Responsable', c.responsable], ['Téléphone', c.telephone]], path: `/coordinateur/entreprises/${c.id}/validation`, reload: p.companies.reload }))
@@ -204,7 +236,7 @@ export function Validations() {
             <Table.Td>{buttons(`/conventions/avenants/${a.id}/validation`, p.amendments.reload)}</Table.Td>
           </Table.Tr>
         ))} />}
-      </Loading>
+      </Loading>}
       <Modal opened={!!open} onClose={() => setOpen(null)} title={open?.titre} size="lg">
         {open && <Stack>
           <Field label="Contenu">{open.description}</Field>
@@ -286,7 +318,11 @@ export function Defenses() {
                   <div className="day"><b>{dayjs(s.dateSoutenance).format('D')}</b><span>{dayjs(s.dateSoutenance).format('MMM')}</span><em>{s.heureDebut?.slice(0, 5)}</em></div>
                   <Card>
                     <Group justify="space-between"><Person name={fullName(s.convention.etudiant)} sub={`${s.salle?.nom ?? ''} · ${s.convention.sujet ?? ''}`} />
-                      {s.pvValide ? <Badge size="lg" variant="light" color="teal">{s.noteFinale}/20 · {s.mention}</Badge> : <Badge variant="light" color="yellow">En attente</Badge>}
+                      {s.pvValide
+                        ? (s.noteFinale != null
+                          ? <Badge size="lg" variant="light" color="teal">{s.noteFinale}/20{s.mention ? ` · ${s.mention}` : ''}</Badge>
+                          : <Badge size="lg" variant="light" color="yellow">En attente de l'évaluation du tuteur entreprise</Badge>)
+                        : <Badge variant="light" color="yellow">En attente</Badge>}
                     </Group>
                     <SimpleGrid cols={{ base: 1, sm: 3 }} mt="md">{s.jury?.map((j: any) => <Field key={j.id} label={JURY[j.roleJury]}>{`${fullName(j.enseignant)} · ${j.note ?? '—'}`}</Field>)}</SimpleGrid>
                     <Group justify="flex-end" mt="md">
@@ -309,17 +345,29 @@ export function Defenses() {
   );
 }
 
+const LOCKED_RG41_KEYS = new Set(['POIDS_JURY_PFE', 'POIDS_TUTEUR_PFE']);
+
 function Parameter({ p, onSaved }: { p: any; onSaved: () => void }) {
+  const locked = LOCKED_RG41_KEYS.has(p.cle);
   const [v, setV] = useState<string>(p.valeur);
   const { busy, run } = useAction();
   return (
     <Group justify="space-between" p="md" wrap="nowrap">
       <div><Text size="sm" fw={550}>{p.description || p.cle}</Text><Text size="xs" c="dimmed">{p.cle}</Text></div>
       <Group gap="xs" wrap="nowrap">
-        <TextInput aria-label={p.description || p.cle} w={90} value={v} onChange={(e) => setV(e.currentTarget.value)} />
-        <Button size="xs" variant="light" loading={busy} disabled={v === p.valeur} onClick={async () => {
-          if (await run(() => api.put(`/coordinateur/parametres/${p.cle}`, { valeur: v }), 'Paramètre enregistré.')) onSaved();
-        }}>OK</Button>
+        {locked ? (
+          <>
+            <Badge variant="light" color="gray">Verrouillé · RG41</Badge>
+            <TextInput aria-label={p.description || p.cle} w={90} value={p.valeur} readOnly disabled />
+          </>
+        ) : (
+          <>
+            <TextInput aria-label={p.description || p.cle} w={90} value={v} onChange={(e) => setV(e.currentTarget.value)} />
+            <Button size="xs" variant="light" loading={busy} disabled={v === p.valeur} onClick={async () => {
+              if (await run(() => api.put(`/coordinateur/parametres/${p.cle}`, { valeur: v }), 'Paramètre enregistré.')) onSaved();
+            }}>OK</Button>
+          </>
+        )}
       </Group>
     </Group>
   );
