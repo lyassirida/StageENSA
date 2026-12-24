@@ -12,18 +12,20 @@
   --bg-active: rgba(56, 201, 224, 0.08);
 
   
-  --ink-primary: #eef2f6;
-  --ink-secondary: #b6c2cf;
-  --ink-muted: #7c8b9c;
-  --ink-subtle: #596675;
+  --ink-primary: #eceefa;
+  --ink-secondary: #c3c7dd;
+  --ink-muted: #9298b5;
+  --ink-subtle: #666c8a;
 
   
-  --accent: #38c9e0;
-  --accent-hover: #52d4e8;
-  --accent-muted: #1b6d7c;
-  --accent-subtle: rgba(56, 201, 224, 0.09);
-  --accent-border: rgba(56, 201, 224, 0.28);
-  --accent-ink: #061014;
+  --accent: #a99dff;
+  --accent-hover: #c4bcff;
+  --accent-muted: #46369a;
+  --accent-subtle: rgba(130, 114, 244, 0.14);
+  --accent-border: rgba(169, 157, 255, 0.35);
+  --accent-ink: #ffffff;
+  --headline-grad: linear-gradient(100deg, #ffffff 30%, #b9b0ff 65%, #7fd8e6);
+  --btn-primary-bg: linear-gradient(120deg, #7a66f0, #5a7cf0);
 
   
   --role-accent: var(--accent);
@@ -137,18 +139,20 @@
   --bg-active: rgba(8, 124, 145, 0.08);
 
   
-  --ink-primary: #0f172a;
-  --ink-secondary: #334155;
-  --ink-muted: #5a6779;
-  --ink-subtle: #7f8d9f;
+  --ink-primary: #1e293b;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --ink-subtle: #94a3b8;
 
   
-  --accent: #087c91;
-  --accent-hover: #066678;
-  --accent-muted: #b7dfe6;
-  --accent-subtle: rgba(8, 124, 145, 0.08);
-  --accent-border: rgba(8, 124, 145, 0.28);
+  --accent: #5643b8;
+  --accent-hover: #46369a;
+  --accent-muted: #c4bcff;
+  --accent-subtle: rgba(130, 114, 244, 0.1);
+  --accent-border: rgba(117, 98, 234, 0.3);
   --accent-ink: #ffffff;
+  --headline-grad: linear-gradient(100deg, #0f172a 20%, #5643b8 65%, #087c91);
+  --btn-primary-bg: linear-gradient(120deg, #7a66f0, #5a7cf0);
 
   --role-accent: var(--accent);
   --role-accent-bg: rgba(8, 124, 145, 0.08);
@@ -209,10 +213,10 @@
   --chart-axis: #5a6779;
 
   
-  --auth-hero-overlay: linear-gradient(95deg, rgba(244, 246, 249, 0.96) 0%, rgba(244, 246, 249, 0.84) 55%, rgba(244, 246, 249, 0.95) 100%);
-  --auth-metric-bg: rgba(255, 255, 255, 0.88);
-  --auth-panel-bg: rgba(255, 255, 255, 0.96);
-  --auth-switcher-bg: rgba(255, 255, 255, 0.9);
+  --auth-hero-overlay: linear-gradient(95deg, rgba(244, 246, 251, 0.94) 0%, rgba(244, 246, 251, 0.86) 52%, rgba(244, 246, 251, 0.93) 100%);
+  --auth-metric-bg: rgba(255, 255, 255, 0.84);
+  --auth-panel-bg: rgba(255, 255, 255, 0.92);
+  --auth-switcher-bg: rgba(255, 255, 255, 0.84);
 
   --cyan-glow: rgba(8, 124, 145, 0.14);
 }
@@ -375,7 +379,11 @@
   line-height: 1.08;
   font-weight: 600;
   letter-spacing: -0.025em;
-  color: var(--ink-primary);
+  background: var(--headline-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 2px;
   margin: 14px 0 14px;
 }
 .ol .ol-hero-sub {
@@ -415,6 +423,7 @@
 }
 .ol .ol-auth-panel {
   background: var(--auth-panel-bg);
+  backdrop-filter: blur(18px);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 25.9px;
@@ -491,11 +500,12 @@
   box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--border-focus);
 }
 .ol .ol-btn-primary {
-  background: var(--accent);
+  background: var(--btn-primary-bg);
   color: var(--accent-ink);
+  box-shadow: 0 8px 24px -10px rgba(122, 102, 240, 0.75);
 }
 .ol .ol-btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  filter: brightness(1.06);
 }
 .ol .ol-btn-sm {
   padding: 4.76px 9.52px;

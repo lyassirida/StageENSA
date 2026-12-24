@@ -1,7 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useComputedColorScheme, useMantineColorScheme } from '@mantine/core';
 import { IconArrowRight, IconBook, IconBuilding, IconMoon, IconSchool, IconShieldCheck, IconSun } from '../ui/icons';
-import { api } from '../lib/api';
 import { useApi } from '../lib/hooks';
 import { useAuth, type Role } from '../app/auth';
 import './login.css';
@@ -12,19 +12,19 @@ const ROLES: Record<Role, { label: string; placeholder: string; Icon: typeof Ico
   ENSEIGNANT: { label: 'Enseignant', placeholder: 'enseignant@ensa.ma', Icon: IconBook },
   COORDINATEUR: { label: 'Coordinateur', placeholder: 'coordinateur@ensa.ma', Icon: IconShieldCheck },
 };
-const STORAGE = 'stageensa-theme';
 
 export function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const { setColorScheme } = useMantineColorScheme();
+  const theme = useComputedColorScheme('dark', { getInitialValueInEffect: false });
+  const setTheme = (value: 'light' | 'dark') => setColorScheme(value);
   const [role, setRole] = useState<Role>('ETUDIANT');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [theme, setTheme] = useState(() => (localStorage.getItem(STORAGE) === 'light' ? 'light' : 'dark'));
   const refs = useApi('/public/referentiels');
-  useEffect(() => localStorage.setItem(STORAGE, theme), [theme]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
