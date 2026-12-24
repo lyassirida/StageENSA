@@ -1,0 +1,43 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-StageENSA-local-mysql-2026!}
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: stage_ensa
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init_mysql.sql:/docker-entrypoint-initdb.d/10-init_mysql.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/stage_ensa?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      DB_USER: root
+      DB_PASS: ${MYSQL_ROOT_PASSWORD:-StageENSA-local-mysql-2026!}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-jwt-secret-for-stageensa-only-0123456789}
+      APP_BOOTSTRAP_COORDINATOR_PASSWORD: ${APP_BOOTSTRAP_COORDINATOR_PASSWORD:-StageENSA-local-coord-2026!}
+      APP_STORAGE_UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_TARGET: http://backend:8080
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
+  uploads_data:

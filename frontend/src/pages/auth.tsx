@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   Alert, Anchor, Button, Card, Group, PasswordInput, SegmentedControl, Select, SimpleGrid, Stack, Text, TextInput, ThemeIcon, Title,
 } from '@mantine/core';
@@ -7,7 +7,6 @@ import { useForm } from '@mantine/form';
 import { IconAlertCircle, IconCircleCheck, IconSchool } from '../ui/icons';
 import { api } from '../lib/api';
 import { useApi } from '../lib/hooks';
-import { useAuth } from '../app/auth';
 
 function Frame({ title, subtitle, width = 420, children }: { title: string; subtitle: string; width?: number; children: ReactNode }) {
   return (
@@ -26,34 +25,6 @@ function Frame({ title, subtitle, width = 420, children }: { title: string; subt
 
 const Failure = ({ message }: { message: string }) =>
   message ? <Alert color="red" icon={<IconAlertCircle size={18} />} role="alert">{message}</Alert> : null;
-
-export function Login() {
-  const { login } = useAuth();
-  const navigate = useNavigate();
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const form = useForm({ initialValues: { email: '', password: '' } });
-
-  return (
-    <Frame title="Connexion à StageENSA" subtitle="La gestion des stages de l'ENSA Khouribga">
-      <form onSubmit={form.onSubmit(async ({ email, password }) => {
-        setBusy(true); setError('');
-        try { await login(email.trim(), password); navigate('/'); }
-        catch (e) { setError((e as Error).message); setBusy(false); }
-      })}>
-        <Stack>
-          <Failure message={error} />
-          <TextInput label="Adresse e-mail" type="email" autoComplete="email" required {...form.getInputProps('email')} />
-          <PasswordInput label="Mot de passe" autoComplete="current-password" required {...form.getInputProps('password')} />
-          <Button type="submit" loading={busy} fullWidth mt="xs">Se connecter</Button>
-          <Text size="sm" c="dimmed" ta="center">
-            Pas encore de compte ? <Anchor component={Link} to="/register">Créer un compte</Anchor>
-          </Text>
-        </Stack>
-      </form>
-    </Frame>
-  );
-}
 
 export function Register() {
   const [kind, setKind] = useState('etudiant');

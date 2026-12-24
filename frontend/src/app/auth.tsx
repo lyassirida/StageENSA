@@ -8,7 +8,7 @@ export interface User {
 }
 interface Auth {
   user: User | null; ready: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, role?: Role) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -23,8 +23,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     api.get<User>('/auth/session').then(setUser).catch(() => setUser(null)).finally(() => setReady(true));
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    await api.post('/auth/login', { email, password });
+  const login = useCallback(async (email: string, password: string, role?: Role) => {
+    await api.post('/auth/login', { email, password, role });
     setUser(await api.get<User>('/auth/session'));
   }, []);
   const logout = useCallback(async () => {
