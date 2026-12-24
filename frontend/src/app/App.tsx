@@ -1,0 +1,39 @@
+import { Center, Loader } from '@mantine/core';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from './auth';
+import Shell from './Shell';
+import { Login, Register } from '../pages/auth';
+import { Account, Notifications } from '../pages/account';
+import { Applications, Home, Internship, Offers } from '../pages/student';
+import { CompanyApplications, CompanyConventions, CompanyOffers } from '../pages/company';
+import { Juries, Supervision } from '../pages/teacher';
+import { Admin, Overview, Defenses, Validations } from '../pages/coordinator';
+
+const ROUTES = {
+  ETUDIANT: { '/': Home, '/offres': Offers, '/candidatures': Applications, '/stage': Internship },
+  ENTREPRISE: { '/': CompanyOffers, '/candidatures': CompanyApplications, '/conventions': CompanyConventions },
+  ENSEIGNANT: { '/': Supervision, '/jurys': Juries },
+  COORDINATEUR: { '/': Overview, '/validations': Validations, '/soutenances': Defenses, '/administration': Admin },
+};
+
+export default function App() {
+  const { user, ready } = useAuth();
+  if (!ready) return <Center h="100dvh"><Loader /></Center>;
+  if (!user) return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
+  return (
+    <Shell>
+      <Routes>
+        {Object.entries(ROUTES[user.role]).map(([path, Component]) => <Route key={path} path={path} element={<Component />} />)}
+        <Route path="/notifications" element={<Notifications />} />
+        <Route path="/compte" element={<Account />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Shell>
+  );
+}
