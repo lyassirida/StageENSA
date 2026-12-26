@@ -5,7 +5,7 @@ import {
 import { modals } from '@mantine/modals';
 import { IconAlertCircle, IconInbox, IconUpload } from './icons';
 import { useLocation } from 'react-router-dom';
-import { date, initials, STATUS } from '../lib/format';
+import { date, initials, parseDate, STATUS } from '../lib/format';
 import { kickerFor } from './fx';
 import { Stats, type Stat } from './dashboard';
 
@@ -61,7 +61,7 @@ export function Status({ value }: { value?: string }) {
 export function Person({ name, sub }: { name: string; sub?: ReactNode }) {
   return (
     <Group gap="sm" wrap="nowrap">
-      <Avatar radius={14} size={40} variant="gradient" gradient={{ from: '#7a66f0', to: '#5a7cf0', deg: 135 }}>{initials(name)}</Avatar>
+      <Avatar radius={14} size={40} style={{ background: 'var(--avatar-bg)', color: 'var(--avatar-ink)', fontWeight: 700 }}>{initials(name)}</Avatar>
       <div style={{ minWidth: 0 }}>
         <Text size="sm" fw={600}>{name}</Text>
         {sub && <Text size="xs" c="dimmed">{sub}</Text>}
@@ -94,8 +94,9 @@ export function DataTable({ head, rows, empty, minWidth = 640 }: {
 
 /** How far an internship is between its start and end dates. */
 export function Timeline({ start, end }: { start?: string; end?: string }) {
-  if (!start || !end) return null;
-  const from = new Date(start).getTime(), to = new Date(end).getTime(), now = Date.now();
+  const sd = parseDate(start), ed = parseDate(end);
+  if (!sd || !ed) return null;
+  const from = sd.valueOf(), to = ed.valueOf(), now = Date.now();
   const done = Math.max(0, Math.min(100, ((now - from) / (to - from)) * 100));
   const label = now < from ? `Commence dans ${Math.ceil((from - now) / 864e5)} jours` : now > to ? 'Terminé' : `${Math.round(done)} % effectué`;
   return (
@@ -106,7 +107,7 @@ export function Timeline({ start, end }: { start?: string; end?: string }) {
   );
 }
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div>
       <Text size="xs" c="dimmed">{label}</Text>
@@ -136,10 +137,10 @@ function Reason({ label, submit }: { label: string; submit: (v: string) => void 
 export const askReason = (title: string, submit: (v: string) => void) =>
   modals.open({ title, children: <Reason label="Motif du refus" submit={submit} /> });
 
-export function PdfPicker({ label, onPick, loading }: { label: string; onPick: (f: File) => void; loading?: boolean }) {
+export function PdfPicker({ label, onPick, loading, disabled }: { label: string; onPick: (f: File) => void; loading?: boolean; disabled?: boolean }) {
   return (
-    <FileButton accept="application/pdf" onChange={(f) => f && onPick(f)}>
-      {(props) => <Button {...props} variant="light" loading={loading} leftSection={<IconUpload size={16} />}>{label}</Button>}
+    <FileButton accept="application/pdf" disabled={disabled} onChange={(f) => f && onPick(f)}>
+      {(props) => <Button disabled={disabled} {...props} variant="light" loading={loading} leftSection={<IconUpload size={16} />}>{label}</Button>}
     </FileButton>
   );
 }

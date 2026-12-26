@@ -4,10 +4,13 @@ import { Badge, Button, Card, Drawer, Group, Modal, NumberInput, SimpleGrid, Sta
 import { IconEye, } from '../ui/icons';
 import { api } from '../lib/api';
 import { useAction, useApi } from '../lib/hooks';
-import { date, fullName, JURY } from '../lib/format';
+import { date, fullName, JURY, JURY_COLORS, JURY_HEX } from '../lib/format';
 import { useAuth } from '../app/auth';
 import { Empty, Field, Loading, Page, Person, Status, Timeline } from '../ui';
 import { Reports } from '../ui/internship';
+
+const STATUS_HEX: Record<string, string> = { SIGNEE: '#0ca678', VALIDEE: '#1971c2', CONFIRMEE: '#0ca678', A_VALIDER: '#f08c00', BROUILLON: '#868e96', REFUSEE: '#e03131' };
+const rank = (s: string) => ({ SIGNEE: 0, VALIDEE: 1, CONFIRMEE: 2, A_VALIDER: 3, BROUILLON: 4, REFUSEE: 5 } as Record<string, number>)[s] ?? 6;
 
 export function Supervision() {
   const list = useApi<any[]>('/conventions/enseignant');
@@ -23,9 +26,9 @@ export function Supervision() {
       ]}>
       <Loading {...list} hasData={!!list.data} retry={list.reload}>
         {!list.data?.length ? <Card><Empty title="Aucun stagiaire affecté" hint="Le coordinateur vous affecte les étudiants à encadrer." /></Card> : (
-          <SimpleGrid cols={{ base: 1, md: 2 }} className="stagger">
-            {list.data.map((c) => (
-              <Card key={c.id} className="lift">
+          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg" className="stagger">
+            {[...list.data].sort((a: any, b: any) => rank(a.statut) - rank(b.statut)).map((c: any) => (
+              <Card key={c.id} className="lift stripe" style={{ '--s': STATUS_HEX[c.statut] ?? 'var(--acc)' } as React.CSSProperties}>
                 <Group justify="space-between" wrap="nowrap"><Person name={fullName(c.etudiant)} sub={c.entreprise.raisonSociale} /><Status value={c.statut} /></Group>
                 <Text fw={600} mt="md" ff="heading">{c.sujet || c.candidature?.offre?.titre}</Text>
                 <Timeline start={c.dateDebut} end={c.dateFin} />
@@ -73,10 +76,10 @@ export function Juries() {
           const mine = s.jury?.find((j: any) => j.enseignant.id === user!.id);
           const value = notes[s.id] ?? mine?.note ?? '';
           return (
-            <Card key={s.id}>
+            <Card key={s.id} className="stripe" style={{ '--s': JURY_HEX[mine?.roleJury ?? ''] ?? 'var(--a)' } as React.CSSProperties}>
               <Group justify="space-between" align="flex-start">
                 <Person name={fullName(s.convention.etudiant)} sub={s.convention.sujet} />
-                <Badge variant="light">{JURY[mine?.roleJury] ?? 'Jury'}</Badge>
+                <Badge variant="light" color={JURY_COLORS[mine?.roleJury ?? ''] ?? 'gray'}>{JURY[mine?.roleJury] ?? 'Jury'}</Badge>
               </Group>
               <SimpleGrid cols={{ base: 2, sm: 4 }} mt="md">
                 <Field label="Date">{date(s.dateSoutenance)}</Field>

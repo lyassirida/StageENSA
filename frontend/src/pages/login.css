@@ -3,43 +3,43 @@
   color-scheme: dark;
 
   
-  --bg-canvas: #090c10;
-  --bg-sidebar: #0c1016;
-  --bg-surface: #0f141b;
-  --bg-elevated: #141b24;
-  --bg-inset: #080b0f;
+  --bg-canvas: #0f0f11;
+  --bg-sidebar: #151619;
+  --bg-surface: #191a1e;
+  --bg-elevated: #24252b;
+  --bg-inset: #131316;
   --bg-hover: rgba(255, 255, 255, 0.035);
-  --bg-active: rgba(56, 201, 224, 0.08);
+  --bg-active: rgba(37, 99, 235, 0.18);
 
   
-  --ink-primary: #eceefa;
-  --ink-secondary: #c3c7dd;
-  --ink-muted: #9298b5;
-  --ink-subtle: #666c8a;
+  --ink-primary: #f2f2f0;
+  --ink-secondary: #cfcfd4;
+  --ink-muted: #9a9aa2;
+  --ink-subtle: #8b8c94;
 
   
-  --accent: #a99dff;
-  --accent-hover: #c4bcff;
-  --accent-muted: #46369a;
-  --accent-subtle: rgba(130, 114, 244, 0.14);
-  --accent-border: rgba(169, 157, 255, 0.35);
+  --accent: #628ff1;
+  --accent-hover: #84b0ff;
+  --accent-muted: #1e40af;
+  --accent-subtle: rgba(37, 99, 235, 0.2);
+  --accent-border: rgba(37, 99, 235, 0.5);
   --accent-ink: #ffffff;
-  --headline-grad: linear-gradient(100deg, #ffffff 30%, #b9b0ff 65%, #7fd8e6);
-  --btn-primary-bg: linear-gradient(120deg, #7a66f0, #5a7cf0);
+  --headline-grad: #f2f2f0;
+  --btn-primary-bg: #2563eb;
 
   
   --role-accent: var(--accent);
-  --role-accent-bg: rgba(56, 201, 224, 0.08);
-  --role-accent-border: rgba(56, 201, 224, 0.24);
+  --role-accent-bg: rgba(37, 99, 235, 0.18);
+  --role-accent-border: rgba(37, 99, 235, 0.45);
 
   
   --border-subtle: rgba(255, 255, 255, 0.055);
   --border-hairline: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --border-focus: rgba(56, 201, 224, 0.55);
+  --border-focus: rgba(37, 99, 235, 0.65);
 
   
-  --topbar-bg: rgba(9, 12, 16, 0.88);
+  --topbar-bg: rgba(15, 15, 17, 0.92);
   --canvas-dot: rgba(255, 255, 255, 0.03);
   --card-highlight: rgba(255, 255, 255, 0.025);
   --user-card-bg: rgba(255, 255, 255, 0.02);
@@ -52,7 +52,7 @@
   --selection-bg: rgba(56, 201, 224, 0.24);
   --backdrop-overlay: rgba(5, 8, 12, 0.76);
   --drawer-overlay: rgba(5, 8, 12, 0.72);
-  --skeleton-base: #0f141b;
+  --skeleton-base: #18191d;
   --skeleton-highlight: #17202b;
   --scroll-thumb: rgba(255, 255, 255, 0.12);
   --scroll-thumb-hover: rgba(255, 255, 255, 0.22);
@@ -121,7 +121,7 @@
   
   --cyan: var(--accent);
   --cyan-hover: var(--accent-hover);
-  --cyan-glow: rgba(56, 201, 224, 0.16);
+  --cyan-glow: rgba(37, 99, 235, 0.2);
   --border: var(--border-hairline);
   --text-muted: var(--ink-muted);
   --danger: var(--danger-text);
@@ -130,39 +130,39 @@
   color-scheme: light;
 
   
-  --bg-canvas: #f4f6f9;
-  --bg-sidebar: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-elevated: #eff2f6;
-  --bg-inset: #f6f8fb;
-  --bg-hover: rgba(15, 23, 42, 0.045);
-  --bg-active: rgba(8, 124, 145, 0.08);
+  --bg-canvas: #e8e8ec;
+  --bg-sidebar: #f4f4f7;
+  --bg-surface: #fcfcfe;
+  --bg-elevated: #ececf1;
+  --bg-inset: #ffffff;
+  --bg-hover: rgba(23, 24, 28, 0.045);
+  --bg-active: rgba(37, 99, 235, 0.12);
 
   
-  --ink-primary: #1e293b;
-  --ink-secondary: #475569;
-  --ink-muted: #64748b;
-  --ink-subtle: #94a3b8;
+  --ink-primary: #17181c;
+  --ink-secondary: #33353d;
+  --ink-muted: #5f626e;
+  --ink-subtle: #66686f;
 
   
-  --accent: #5643b8;
-  --accent-hover: #46369a;
-  --accent-muted: #c4bcff;
-  --accent-subtle: rgba(130, 114, 244, 0.1);
-  --accent-border: rgba(117, 98, 234, 0.3);
+  --accent: #2461e6;
+  --accent-hover: #1d4ed8;
+  --accent-muted: #93c5fd;
+  --accent-subtle: rgba(37, 99, 235, 0.12);
+  --accent-border: rgba(37, 99, 235, 0.35);
   --accent-ink: #ffffff;
-  --headline-grad: linear-gradient(100deg, #0f172a 20%, #5643b8 65%, #087c91);
-  --btn-primary-bg: linear-gradient(120deg, #7a66f0, #5a7cf0);
+  --headline-grad: #17181c;
+  --btn-primary-bg: #2563eb;
 
   --role-accent: var(--accent);
-  --role-accent-bg: rgba(8, 124, 145, 0.08);
-  --role-accent-border: rgba(8, 124, 145, 0.24);
+  --role-accent-bg: rgba(37, 99, 235, 0.12);
+  --role-accent-border: rgba(37, 99, 235, 0.3);
 
   
-  --border-subtle: rgba(15, 23, 42, 0.065);
-  --border-hairline: rgba(15, 23, 42, 0.11);
-  --border-strong: rgba(15, 23, 42, 0.19);
-  --border-focus: rgba(8, 124, 145, 0.55);
+  --border-subtle: rgba(23, 24, 28, 0.065);
+  --border-hairline: rgba(23, 24, 28, 0.11);
+  --border-strong: rgba(23, 24, 28, 0.19);
+  --border-focus: rgba(37, 99, 235, 0.6);
 
   
   --success-text: #0f7b4f;

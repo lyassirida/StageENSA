@@ -68,7 +68,7 @@ export function Home() {
             <Stack>
               {due.data.echeances.map((e: any, i: number) => (
                 <Group key={i} wrap="nowrap">
-                  <ThemeIcon variant="light" color={e.enRetard ? 'red' : 'iris'} radius="xl"><IconClock size={16} /></ThemeIcon>
+                  <ThemeIcon variant="light" color={e.enRetard ? 'red' : undefined} radius="xl"><IconClock size={16} /></ThemeIcon>
                   <div style={{ flex: 1 }}><Text size="sm" fw={600}>{e.titre}</Text><Text size="sm" c="dimmed">{e.details}</Text></div>
                   <Text size="sm" c={e.enRetard ? 'red' : 'dimmed'}>{date(e.dateEcheance)}</Text>
                 </Group>
@@ -134,7 +134,7 @@ export function Offers() {
               <div key={o.id} className="fav">
               <Card component="button" type="button" className="clickable lift" ta="left" onClick={() => setOpen(o)}>
                 <Group justify="space-between" mb="lg" wrap="nowrap">
-                  <Avatar radius={16} size={48} variant="gradient" gradient={{ from: '#7a66f0', to: '#5a7cf0', deg: 135 }}>{initials(o.entreprise?.raisonSociale ?? '?')}</Avatar>
+                  <Avatar radius={16} size={48} style={{ background: 'var(--avatar-bg)', color: 'var(--avatar-ink)', fontWeight: 700 }}>{initials(o.entreprise?.raisonSociale ?? '?')}</Avatar>
                   <Badge variant="light">{TYPES[o.type]}</Badge>
                 </Group>
                 <Text fw={600} fz="lg" lh={1.3} ff="heading">{o.titre}</Text>
@@ -300,6 +300,7 @@ export function Internship() {
               <Group mt="lg">
                 {c.pdfDisponible && <Button variant="default" leftSection={<IconEye size={16} />} onClick={() => run(() => api.download(`/conventions/${c.id}/pdf`, `convention-${c.numeroUnique}.pdf`))}>Convention PDF</Button>}
                 {c.signedPdfDisponible && <Button variant="default" leftSection={<IconEye size={16} />} onClick={() => run(() => api.download(`/conventions/${c.id}/pdf-signe`, `convention-signee-${c.numeroUnique}.pdf`))}>Version signée</Button>}
+                {!c.signedPdfDisponible && <Text size="sm" c="dimmed">Aucune convention signée pour le moment.</Text>}
                 {c.statut === 'VALIDEE' && <PdfPicker label="Déposer la convention signée" loading={busy} onPick={async (file) => {
                   const d = new FormData(); d.append('file', file);
                   if (await run(() => api.post(`/conventions/${c.id}/signer`, d), 'Convention déposée.')) list.reload();
@@ -326,7 +327,7 @@ export function Internship() {
                 </Card>}
               </SimpleGrid>
             )}
-            {c.statut === 'SIGNEE' && <><Amendments conventionId={c.id} /><Reports conventionId={c.id} mode="student" /></>}
+            {c.statut === 'SIGNEE' && <><Amendments conventionId={c.id} /><Reports conventionId={c.id} mode="student" start={c.dateDebut} end={c.dateFin} /></>}
           </>
         )}
       </Loading>

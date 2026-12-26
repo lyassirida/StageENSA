@@ -5,12 +5,12 @@ import { saveFile } from '../lib/api';
 
 /** In-app PDF reader. api.download() sends every PDF here instead of saving it straight away. */
 export function PdfViewer() {
-  const [doc, setDoc] = useState<{ url: string; name: string } | null>(null);
+  const [doc, setDoc] = useState<{ url: string; name: string; empty?: boolean } | null>(null);
 
   useEffect(() => {
     const open = (e: Event) => {
-      const { blob, name } = (e as CustomEvent<{ blob: Blob; name: string }>).detail;
-      setDoc({ url: URL.createObjectURL(blob), name });
+      const { blob, name, empty } = (e as CustomEvent<{ blob: Blob; name: string; empty?: boolean }>).detail;
+      setDoc({ url: URL.createObjectURL(blob), name, empty });
     };
     window.addEventListener('stage:pdf', open);
     return () => window.removeEventListener('stage:pdf', open);
@@ -22,7 +22,15 @@ export function PdfViewer() {
 
   return (
     <Modal opened={!!doc} onClose={() => setDoc(null)} title={doc?.name} size="min(1000px, 96vw)" centered zIndex={400}>
-      {doc && (
+      {doc?.empty && (
+        <Stack align="center" gap={6} py={56}>
+          <Text fw={600}>Aucun document à afficher</Text>
+          <Text size="sm" c="dimmed" ta="center" maw={420}>
+            {doc.name.startsWith('convention-signee') ? "Il n'y a pas de convention signée : le fichier enregistré est vide." : 'Le fichier enregistré est vide.'}
+          </Text>
+        </Stack>
+      )}
+      {doc && !doc.empty && (
         <Stack gap="sm">
           <Group justify="flex-end" gap="xs">
             <Button variant="default" size="xs" component="a" href={doc.url} target="_blank" rel="noreferrer" leftSection={<IconExternalLink size={15} />}>Ouvrir dans un onglet</Button>

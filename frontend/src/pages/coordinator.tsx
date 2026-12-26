@@ -1,9 +1,9 @@
 import { Activity } from '../ui/dashboard';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Avatar, Badge, Button, Card, Group, Menu, Modal, PasswordInput, Select, SimpleGrid, Stack, Switch, Table, Tabs, Text,
-  TextInput, ThemeIcon, Title,
+  TextInput, Title,
 } from '@mantine/core';
 import { DateInput, TimeInput } from '@mantine/dates';
 import { useForm } from '@mantine/form';
@@ -11,7 +11,7 @@ import { IconEye, IconBriefcase, IconBuilding, IconDownload, IconFileCheck, Icon
 import dayjs from 'dayjs';
 import { api, saveFile } from '../lib/api';
 import { useAction, useApi } from '../lib/hooks';
-import { date, dateTime, fullName, initials, JURY, ROLES, TYPES } from '../lib/format';
+import { date, dateTime, fullName, initials, JURY, JURY_COLORS, ROLES, TYPES } from '../lib/format';
 import { CountUp, Gauge } from '../ui/fx';
 import { askReason, confirm, DataTable, Empty, Field, Loading, Page, Person, Status } from '../ui';
 
@@ -36,6 +36,8 @@ function usePending() {
   };
 }
 
+const PALETTE = ['#5b9bd5', '#2fbfa5', '#e0a83e', '#9b7ede', '#e06c8a', '#7fb069'];
+
 export function Overview() {
   const [year, setYear] = useState<string | null>(null);
   const dash = useApi(`/coordinateur/dashboard${year ? `?anneeId=${year}` : ''}`);
@@ -46,12 +48,12 @@ export function Overview() {
   const place = d?.tauxPlacementParFiliere?.[0];
   const suffix = year ? `?anneeId=${year}` : '';
   const todo = [
-    ['Étudiants à valider', pending.lists.students.length, 'students', IconSchool],
-    ['Entreprises à valider', pending.lists.companies.length, 'companies', IconBuilding],
-    ['Offres à publier', pending.lists.offers.length, 'offers', IconBriefcase],
-    ['Conventions à valider', pending.lists.conventions.length, 'conventions', IconFileCheck],
-    ['Stagiaires sans encadrant', pending.lists.supervisors.length, 'supervisors', IconSchool],
-    ['Avenants à traiter', pending.lists.amendments.length, 'amendments', IconFileCheck],
+    ['Étudiants à valider', pending.lists.students.length, 'students', IconSchool, '#5b9bd5'],
+    ['Entreprises à valider', pending.lists.companies.length, 'companies', IconBuilding, '#2fbfa5'],
+    ['Offres à publier', pending.lists.offers.length, 'offers', IconBriefcase, '#e0a83e'],
+    ['Conventions à valider', pending.lists.conventions.length, 'conventions', IconFileCheck, '#9b7ede'],
+    ['Stagiaires sans encadrant', pending.lists.supervisors.length, 'supervisors', IconSchool, '#e06c8a'],
+    ['Avenants à traiter', pending.lists.amendments.length, 'amendments', IconFileCheck, '#7fb069'],
   ] as const;
   const file = (path: string, name: string) => run(() => api.download(`/coordinateur/exports/${path}${suffix}`, name));
 
@@ -76,43 +78,45 @@ export function Overview() {
         </Menu>
       </>}>
       <Loading {...dash} hasData={!!d} retry={dash.reload}>
-        {d && <>
-          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
-            <Card padding="xl">
+        {d && <Stack gap="xl">
+          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
+            <Card padding="xl" className="dash-card">
               <div className="eyebrow">Taux de placement</div>
-              <Gauge value={place?.taux ?? 0}>
+              <div style={{ '--a': '#2fbfa5' } as CSSProperties}><Gauge value={place?.taux ?? 0}>
                 <Text fz={54} fw={700} lh={1} className="tnum" ff="heading"><CountUp value={Math.round(place?.taux ?? 0)} suffix="%" /></Text>
-              </Gauge>
-              <Group mt="xl" justify="space-around">
-                {([['Placés', <><CountUp value={place?.places ?? 0} /> / {place?.etudiants ?? 0}</>], ['Offres', <CountUp value={d.totalOffres} />], ['Conventions', <CountUp value={d.totalConventions} />]] as const).map(([label, v]) => (
-                  <div key={label}><Text fz={26} fw={600} className="tnum" ff="heading">{v}</Text><Text size="sm" c="dimmed">{label}</Text></div>
+              </Gauge></div>
+              <Group mt="xl" justify="space-around" style={{ borderTop: '1px solid var(--line-strong)', paddingTop: 18 }}>
+                {([['Placés', '#2fbfa5', <><CountUp value={place?.places ?? 0} /> / {place?.etudiants ?? 0}</>], ['Offres', '#5b9bd5', <CountUp value={d.totalOffres} />], ['Conventions', '#9b7ede', <CountUp value={d.totalConventions} />]] as const).map(([label, hex, v]) => (
+                  <div key={label}><Text fz={26} fw={600} className="tnum" ff="heading" style={{ color: hex }}>{v}</Text><Text size="sm" c="dimmed">{label}</Text></div>
                 ))}
               </Group>
             </Card>
-            <SimpleGrid cols={2} spacing="md" className="stagger">
-              {todo.map(([label, n, tab, Icon]) => (
-                <Card key={label} component={Link} to={`/validations?tab=${tab}`} className="lift" padding="md" style={{ opacity: n ? 1 : 0.55 }}>
+            <SimpleGrid cols={2} spacing="xl" className="stagger">
+              {todo.map(([label, n, tab, Icon, hex]) => (
+                <Card key={label} component={Link} to={`/validations?tab=${tab}`} className="lift dash-card stripe" padding="md" style={{ '--s': hex, opacity: n ? 1 : 0.55 } as CSSProperties}>
                   <Group justify="space-between" wrap="nowrap">
-                    <Text fz={32} fw={650} lh={1} className="tnum" ff="heading"><CountUp value={n} /></Text>
-                    <ThemeIcon variant="light" color={n ? 'iris' : 'gray'} radius="xl" size={34}><Icon size={17} /></ThemeIcon>
+                    <Text fz={32} fw={650} lh={1} className="tnum" ff="heading" style={{ color: n ? hex : undefined }}><CountUp value={n} /></Text>
+                    <span className="todo-ico" style={{ '--s': hex } as CSSProperties}><Icon size={17} /></span>
                   </Group>
                   <Text size="sm" mt="sm" c="dimmed">{label}</Text>
                 </Card>
               ))}
             </SimpleGrid>
           </SimpleGrid>
-          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
+          <div>
+            <div className="group-head"><span className="gbar" style={{ background: '#5b9bd5' }} />Répartition des offres<span className="cnt">{d.totalOffres} offres</span></div>
+          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
             {[['Offres par ville', d.offresParVille, 'ville'], ['Offres par secteur', d.offresParSecteur, 'secteur']].map(([title, data, key]: any) => {
               const max = Math.max(1, ...data.map((x: any) => x.count));
               return (
-                <Card key={title}>
+                <Card key={title} className="dash-card">
                   <Title order={3} fz="md" mb="lg">{title}</Title>
                   {data.length === 0 ? <Empty title="Pas encore de données" /> : (
                     <Stack gap="md">
-                      {data.map((x: any) => (
+                      {data.map((x: any, i: number) => (
                         <div key={x[key]}>
-                          <Group justify="space-between" mb={6}><Text size="sm">{x[key]}</Text><Text size="sm" c="dimmed" className="tnum">{x.count}</Text></Group>
-                          <div className="meter"><i style={{ width: `${(x.count / max) * 100}%` }} /></div>
+                          <Group justify="space-between" mb={6}><Text size="sm">{x[key]}</Text><Text size="sm" fw={700} className="tnum" style={{ color: PALETTE[i % PALETTE.length] }}>{x.count}</Text></Group>
+                          <div className="meter"><i style={{ width: `${(x.count / max) * 100}%`, background: PALETTE[i % PALETTE.length] }} /></div>
                         </div>
                       ))}
                     </Stack>
@@ -121,21 +125,48 @@ export function Overview() {
               );
             })}
           </SimpleGrid>
-          <div>
-            <Title order={3} fz="md" mb="md">Charge des encadrants</Title>
-            <SimpleGrid cols={{ base: 1, xs: 2, lg: 3 }}>
-              {d.chargeEncadrants.map((e: any) => (
-                <Card key={e.id} padding="md">
-                  <Person name={e.enseignant} sub={`${e.charge} étudiant(s) sur 8`} />
-                  <div className="dots" style={{ marginTop: 14 }}>{Array.from({ length: 8 }, (_, i) => <i key={i} className={i < e.charge ? 'on' : ''} />)}</div>
-                </Card>
-              ))}
-            </SimpleGrid>
           </div>
-        </>}
+          <TeacherLoad teachers={d.chargeEncadrants} />
+        </Stack>}
       </Loading>
       <Activity />
     </Page>
+  );
+}
+
+const LOAD_PREVIEW = 6;
+
+/** Supervisor workload: the busiest first, the rest behind "Voir tout" or the search. */
+function TeacherLoad({ teachers }: { teachers: any[] }) {
+  const [query, setQuery] = useState('');
+  const [all, setAll] = useState(false);
+  const plain = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const q = plain(query);
+  const found = [...teachers].sort((a, b) => b.charge - a.charge).filter(e => plain(e.enseignant).includes(q));
+  const shown = all || q ? found : found.slice(0, LOAD_PREVIEW);
+  return (
+    <div>
+      <Group justify="space-between" mb="md">
+        <Group gap="sm" wrap="nowrap"><span className="gbar" style={{ background: '#9b7ede' }} /><Title order={3} fz="md">Charge des encadrants</Title></Group>
+        <TextInput aria-label="Rechercher un encadrant" placeholder="Rechercher un encadrant" w={{ base: '100%', xs: 280 }}
+          value={query} onChange={e => setQuery(e.currentTarget.value)} />
+      </Group>
+      {shown.length === 0 ? <Empty title="Aucun encadrant trouvé" /> : (
+        <SimpleGrid cols={{ base: 1, xs: 2, lg: 3 }}>
+          {shown.map(e => (
+            <Card key={e.id} padding="md" className="dash-card">
+              <Person name={e.enseignant} sub={`${e.charge} étudiant(s) sur 8`} />
+              <div className="dots" style={{ marginTop: 14 }}>{Array.from({ length: 8 }, (_, i) => <i key={i} className={i < e.charge ? 'on' : ''} />)}</div>
+            </Card>
+          ))}
+        </SimpleGrid>
+      )}
+      {!q && teachers.length > LOAD_PREVIEW && (
+        <Group justify="center" mt="md">
+          <Button variant="default" onClick={() => setAll(v => !v)}>{all ? 'Voir moins' : `Voir tout (${teachers.length})`}</Button>
+        </Group>
+      )}
+    </div>
   );
 }
 
@@ -348,7 +379,7 @@ export function Defenses() {
                           : <Badge size="lg" variant="light" color="yellow">En attente de l'évaluation du tuteur entreprise</Badge>)
                         : <Badge variant="light" color="yellow">En attente</Badge>}
                     </Group>
-                    <SimpleGrid cols={{ base: 1, sm: 3 }} mt="md">{s.jury?.map((j: any) => <Field key={j.id} label={JURY[j.roleJury]}>{`${fullName(j.enseignant)} · ${j.note ?? '—'}`}</Field>)}</SimpleGrid>
+                    <SimpleGrid cols={{ base: 1, sm: 3 }} mt="md">{s.jury?.map((j: any) => <Field key={j.id} label={<Badge variant="light" color={JURY_COLORS[j.roleJury] ?? 'gray'}>{JURY[j.roleJury]}</Badge>}>{`${fullName(j.enseignant)} · ${j.note ?? '—'}`}</Field>)}</SimpleGrid>
                     <Group justify="flex-end" mt="md">
                       {s.pvValide
                         ? <Button size="xs" variant="default" leftSection={<IconEye size={14} />} onClick={() => run(() => api.download(`/soutenances/${s.id}/pv-pdf`, `pv-${s.id}.pdf`))}>Procès-verbal</Button>
@@ -437,7 +468,7 @@ export function Admin() {
             {teachers.data.map((t) => (
               <Card key={t.id} className="lift" ta="center">
                 <Stack align="center" gap={6}>
-                  <Avatar size={68} radius={999} variant="gradient" gradient={{ from: '#7a66f0', to: '#5a7cf0', deg: 135 }}>{initials(fullName(t))}</Avatar>
+                  <Avatar size={68} radius={999} style={{ background: 'var(--avatar-bg)', color: 'var(--avatar-ink)', fontWeight: 700 }}>{initials(fullName(t))}</Avatar>
                   <Text fw={650} ff="heading" mt={4}>{fullName(t)}</Text>
                   <Badge variant="light">{t.specialite || t.departement || 'Enseignant'}</Badge>
                   <Text size="sm" c="dimmed" style={{ overflowWrap: 'anywhere' }}>{t.email}</Text>

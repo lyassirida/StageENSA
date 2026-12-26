@@ -32,9 +32,8 @@ export function Gauge({ value, children }: { value: number; children: ReactNode 
   return (
     <div className="gauge">
       <svg viewBox="0 0 220 120" aria-hidden="true">
-        <defs><linearGradient id="gauge-g"><stop offset="0" stopColor="var(--a)" /><stop offset="1" stopColor="var(--b)" /></linearGradient></defs>
-        <path d="M14 110 A96 96 0 0 1 206 110" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="18" strokeLinecap="round" />
-        <path className="sweep" d="M14 110 A96 96 0 0 1 206 110" fill="none" stroke="url(#gauge-g)" strokeWidth="18" strokeLinecap="round"
+        <path d="M14 110 A96 96 0 0 1 206 110" fill="none" stroke="var(--line)" strokeWidth="18" strokeLinecap="round" />
+        <path className="sweep" d="M14 110 A96 96 0 0 1 206 110" fill="none" stroke="var(--a)" strokeWidth="18" strokeLinecap="round"
           pathLength="100" strokeDasharray={`${value} 200`} />
       </svg>
       <div className="gauge-label">{children}</div>

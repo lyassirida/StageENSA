@@ -1,17 +1,40 @@
+import { demoRequest } from './demo';
+
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
 
 type Body = Record<string, unknown> | FormData;
 
+/** Offline sample-data mode (see lib/demo.ts): entered on a network-level failure, or with ?demo=1. */
+let demo = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('demo');
+export const isDemo = () => demo;
+
+function demoResponse(method: string, path: string, body?: Body): Response {
+  const data = demoRequest(method, path, body);
+  return new Response(JSON.stringify(data ?? null), { status: 200, headers: { 'Content-Type': 'application/json' } });
+}
+
 async function request(method: string, path: string, body?: Body): Promise<Response> {
+  if (demo) return demoResponse(method, path, body);
   const isForm = body instanceof FormData;
-  const res = await fetch('/api' + path, {
-    method,
-    credentials: 'include',
-    headers: body && !isForm ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch('/api' + path, {
+      method,
+      credentials: 'include',
+      headers: body && !isForm ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
+    });
+  } catch {
+    demo = true;
+    return demoResponse(method, path, body);
+  }
+  // Static hosting / dead proxy answer with a non-JSON error page: no API server really answered.
+  if (!res.ok && !(res.headers.get('content-type') ?? '').includes('application/json')) {
+    demo = true;
+    return demoResponse(method, path, body);
+  }
   if (!res.ok) {
     if (res.status === 401 && !path.startsWith('/auth/')) window.location.assign('/login');
     const data = await res.json().catch(() => null);
@@ -39,7 +62,9 @@ export const api = {
   async download(path: string, filename: string) {
     const blob = await (await request('GET', path)).blob();
     if (blob.type === 'application/pdf') {
-      window.dispatchEvent(new CustomEvent('stage:pdf', { detail: { blob, name: filename } }));
+      // A tiny file without any page content would only show a white sheet.
+      const empty = blob.size < 1500 && !(await blob.text()).includes('/Contents');
+      window.dispatchEvent(new CustomEvent('stage:pdf', { detail: { blob, name: filename, empty } }));
       return;
     }
     const url = URL.createObjectURL(blob);

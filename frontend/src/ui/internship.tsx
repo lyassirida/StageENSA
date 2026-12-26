@@ -1,19 +1,24 @@
 import { useState } from 'react';
-import { Badge, Button, Card, Checkbox, Divider, Group, Stack, Text, TextInput, Textarea, Title } from '@mantine/core';
+import dayjs from 'dayjs';
+import { Alert, Badge, Button, Card, Checkbox, Divider, Group, Stack, Text, TextInput, Textarea, Title } from '@mantine/core';
 import { IconEye, } from './icons';
 import { api } from '../lib/api';
 import { useAction, useApi } from '../lib/hooks';
-import { dateTime, fullName } from '../lib/format';
+import { date, dateTime, fullName } from '../lib/format';
 import { Empty, Field, Loading, PdfPicker } from '.';
 
 /** Progress reports of a convention. Students deposit; teachers and companies comment. */
-export function Reports({ conventionId, mode }: { conventionId: number; mode: 'student' | 'reviewer' }) {
+export function Reports({ conventionId, mode, start, end }: { conventionId: number; mode: 'student' | 'reviewer'; start?: string; end?: string }) {
   const list = useApi<any[]>(`/suivi/conventions/${conventionId}/rapports`);
   const { busy, run } = useAction();
   const [titre, setTitre] = useState('');
   const [resume, setResume] = useState('');
   const [estFinal, setFinal] = useState(false);
   const [drafts, setDrafts] = useState<Record<number, string>>({});
+  // RG34: progress reports only during the internship (and shortly after); the final report at any time.
+  const early = !!start && dayjs().isBefore(dayjs(start), 'day');
+  const blocked = !estFinal && early;
+  const missing = !titre.trim() ? 'Saisissez un titre pour activer le dépôt.' : blocked ? `Le dépôt des rapports d'avancement ouvre le ${date(start)}.` : '';
 
   return (
     <Stack>
@@ -21,19 +26,25 @@ export function Reports({ conventionId, mode }: { conventionId: number; mode: 's
       {mode === 'student' && (
         <Card>
           <Stack>
-            <TextInput label="Titre du rapport" value={titre} onChange={(e) => setTitre(e.currentTarget.value)} />
+            <Title order={4} fz="sm">Déposer un rapport</Title>
+            {start && (
+              <Alert variant="light" color={early ? 'yellow' : 'brume'}>
+                Rapports d'avancement : du {date(start)} au {date(end)}, puis quelques jours après la fin du stage.
+                {early && ' La période n\'est pas encore ouverte : seul le rapport final peut être déposé maintenant.'}
+              </Alert>
+            )}
+            <TextInput label="Titre du rapport" placeholder="Ex. : Rapport d'avancement n° 1" value={titre} onChange={(e) => setTitre(e.currentTarget.value)} />
             <Textarea label="Résumé" autosize minRows={2} value={resume} onChange={(e) => setResume(e.currentTarget.value)} />
+            <Checkbox label="C'est le rapport final" checked={estFinal} onChange={(e) => setFinal(e.currentTarget.checked)} />
             <Group justify="space-between">
-              <Checkbox label="C'est le rapport final" checked={estFinal} onChange={(e) => setFinal(e.currentTarget.checked)} />
-              {titre.trim()
-                ? <PdfPicker label="Choisir le PDF et déposer" loading={busy} onPick={async (file) => {
-                    const d = new FormData();
-                    d.append('titre', titre.trim()); d.append('resume', resume); d.append('estFinal', String(estFinal)); d.append('file', file);
-                    if (await run(() => api.post(`/suivi/conventions/${conventionId}/rapports`, d), 'Rapport déposé.')) {
-                      setTitre(''); setResume(''); setFinal(false); list.reload();
-                    }
-                  }} />
-                : <Text size="sm" c="dimmed">Saisissez un titre pour déposer le PDF.</Text>}
+              <Text size="sm" c="dimmed">{missing || 'Choisissez le fichier PDF à déposer.'}</Text>
+              <PdfPicker label="Choisir le PDF et déposer" loading={busy} disabled={!!missing} onPick={async (file) => {
+                const d = new FormData();
+                d.append('titre', titre.trim()); d.append('resume', resume); d.append('estFinal', String(estFinal)); d.append('file', file);
+                if (await run(() => api.post(`/suivi/conventions/${conventionId}/rapports`, d), 'Rapport déposé.')) {
+                  setTitre(''); setResume(''); setFinal(false); list.reload();
+                }
+              }} />
             </Group>
           </Stack>
         </Card>

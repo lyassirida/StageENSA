@@ -3,7 +3,7 @@ import { Badge, Button, Card, Group, SegmentedControl, Stack, Text, Title } from
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { api, saveFile } from '../lib/api';
-import { fullName } from '../lib/format';
+import { fullName, parseDate } from '../lib/format';
 import { useAuth, type Role } from '../app/auth';
 import { Empty, Loading, Page } from '../ui';
 import { IconDownload } from '../ui/icons';
@@ -13,17 +13,22 @@ interface Event { at: string; title: string; detail: string; kind: string; to: s
 async function load(role: Role): Promise<Event[]> {
   const get = async (path: string): Promise<any> => api.get(path);
   const events: Event[] = [];
-  const add = (at: string | undefined, kind: string, title: string, detail: string, to: string, timed = false) => {
-    if (at) events.push({ at, kind, title, detail: detail ?? '', to, timed });
+  const add = (at: any, kind: string, title: string, detail: string, to: string, timed = false) => {
+    const d = parseDate(at);
+    if (d) events.push({ at: d.toISOString(), kind, title, detail: detail ?? '', to, timed });
   };
   const internships = (list: any[], to: string) => list?.filter((c) => !['REFUSEE', 'ANNULEE'].includes(c.statut)).forEach((c) => {
     const who = role === 'ETUDIANT' ? c.entreprise?.raisonSociale : fullName(c.etudiant);
     add(c.dateDebut, 'Stage', `Début du stage · ${who}`, c.sujet, to);
     add(c.dateFin, 'Stage', `Fin du stage · ${who}`, c.sujet, to);
   });
-  const defenses = (list: any[], to: string) => list?.forEach((s) => add(
-    s.dateSoutenance && `${s.dateSoutenance}T${s.heureDebut ?? '09:00:00'}`, 'Soutenance',
-    `Soutenance · ${fullName(s.convention?.etudiant)}`, s.salle?.nom, to, true));
+  const defenses = (list: any[], to: string) => list?.forEach((s) => {
+    const d = parseDate(s.dateSoutenance);
+    if (!d) return;
+    const [h, m] = String(s.heureDebut ?? '09:00').split(':').map(Number);
+    add(d.hour(h || 9).minute(m || 0).second(0).toISOString(), 'Soutenance',
+      `Soutenance · ${fullName(s.convention?.etudiant)}`, s.salle?.nom, to, true);
+  });
 
   if (role === 'ETUDIANT') {
     const [due, applications, conventions] = await Promise.all([get('/etudiant/echeances'), get('/candidatures/etudiant'), get('/conventions/etudiant')]);
@@ -69,19 +74,33 @@ export default function Agenda() {
   const [events, setEvents] = useState<Event[]>();
   const [error, setError] = useState<string>();
   const [when, setWhen] = useState('next');
+  const [all, setAll] = useState(false);
+  const [view, setView] = useState('liste');
+  const [cal, setCal] = useState(() => dayjs().startOf('month'));
+  const [sel, setSel] = useState<string | null>(null);
   const reload = () => { setError(undefined); load(user!.role).then(setEvents).catch((e) => setError(e.message)); };
   useEffect(reload, [user]);
 
   const today = dayjs().startOf('day');
   const upcoming = events?.filter((e) => !dayjs(e.at).isBefore(today)) ?? [];
-  const shown = when === 'next' ? upcoming : (events ?? []).filter((e) => dayjs(e.at).isBefore(today)).reverse();
+  const full = when === 'next' ? upcoming : (events ?? []).filter((e) => dayjs(e.at).isBefore(today)).reverse();
+  const PREVIEW = 8;
+  const shown = when === 'next' && !all ? full.slice(0, PREVIEW) : full;
   const months = [...new Set(shown.map((e) => dayjs(e.at).format('MMMM YYYY')))];
   const next = upcoming[0];
+
+  // Calendar view: a month grid over every event, clickable days.
+  const calStart = cal.subtract((cal.day() + 6) % 7, 'day');
+  const cells = Array.from({ length: 42 }, (_, i) => calStart.add(i, 'day'));
+  const evOf = (d: dayjs.Dayjs) => (events ?? []).filter((e) => dayjs(e.at).isSame(d, 'day'));
+  const selDay = sel ? dayjs(sel) : null;
+  const selEvents = selDay ? evOf(selDay) : [];
 
   return (
     <Page title="Agenda" description="Entretiens, échéances, stages et soutenances réunis."
       actions={<>
-        <SegmentedControl value={when} onChange={setWhen} data={[{ value: 'next', label: 'À venir' }, { value: 'past', label: 'Passés' }]} />
+        <SegmentedControl value={view} onChange={(v) => { setView(v); if (v === 'calendrier' && next) setCal(dayjs(next.at).startOf('month')); }} data={[{ value: 'liste', label: 'Liste' }, { value: 'calendrier', label: 'Calendrier' }]} />
+        <SegmentedControl value={when} onChange={(v) => { setWhen(v); setAll(false); }} data={[{ value: 'next', label: 'À venir' }, { value: 'past', label: 'Passés' }]} />
         <Button variant="default" leftSection={<IconDownload size={16} />} disabled={!upcoming.length} onClick={() => exportCalendar(upcoming)}>Ajouter à mon calendrier</Button>
       </>}
       stats={[
@@ -91,7 +110,45 @@ export default function Agenda() {
         { label: 'Passés', value: events && events.length - upcoming.length },
       ]}>
       <Loading loading={!events} hasData={!!events} error={error} retry={reload}>
-        {!shown.length ? <Card><Empty title="Rien à afficher" hint="Les dates apparaissent ici dès qu'un entretien, un stage ou une soutenance est planifié." /></Card> : months.map((month) => (
+        {view === 'calendrier' ? (
+          <div>
+            <div className="cal-nav">
+              <button type="button" aria-label="Mois précédent" onClick={() => { setCal(cal.subtract(1, 'month')); setSel(null); }}>‹</button>
+              <span className="cal-title">{cal.format('MMMM YYYY')}</span>
+              <button type="button" aria-label="Mois suivant" onClick={() => { setCal(cal.add(1, 'month')); setSel(null); }}>›</button>
+            </div>
+            <div className="cal-grid">
+              {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((d) => <div key={d} className="cal-dow">{d}</div>)}
+              {cells.map((c) => {
+                const evs = evOf(c);
+                const key = c.format('YYYY-MM-DD');
+                return (
+                  <button key={key} type="button" onClick={() => setSel(key)}
+                    className={`cal-cell${c.month() !== cal.month() ? ' out' : ''}${c.isSame(today, 'day') ? ' today' : ''}${sel === key ? ' sel' : ''}${evs.length ? ' has-ev' : ''}`}>
+                    <span className="cal-num">{c.format('D')}</span>
+                    {evs.slice(0, 2).map((e, i) => <span key={i} className="cal-ev">{e.title}</span>)}
+                    {evs.length > 2 && <span className="cal-more">+{evs.length - 2} de plus</span>}
+                  </button>
+                );
+              })}
+            </div>
+            {selEvents.length ? (
+              <Stack gap="sm" mt="lg">
+                <Title order={3} fz="md" tt="capitalize">{selDay?.format('dddd D MMMM YYYY')}</Title>
+                {selEvents.map((e, i) => (
+                  <Card key={i} component={Link} to={e.to} className="lift" padding="md">
+                    <Group justify="space-between" wrap="nowrap" align="flex-start">
+                      <div style={{ minWidth: 0 }}><Text fw={600}>{e.title}</Text><Text size="sm" c="dimmed">{e.detail}</Text></div>
+                      <Badge variant="light" style={{ flexShrink: 0 }}>{e.kind}</Badge>
+                    </Group>
+                  </Card>
+                ))}
+              </Stack>
+            ) : (
+              <Text size="sm" c="dimmed" ta="center" mt="lg">{selDay ? 'Aucun événement ce jour-là.' : 'Cliquez sur un jour pour voir ses événements.'}</Text>
+            )}
+          </div>
+        ) : !shown.length ? <Card><Empty title="Rien à afficher" hint="Les dates apparaissent ici dès qu'un entretien, un stage ou une soutenance est planifié." /></Card> : months.map((month) => (
           <Stack key={month} gap="sm">
             <Title order={2} fz="md" tt="capitalize">{month}</Title>
             {shown.filter((e) => dayjs(e.at).format('MMMM YYYY') === month).map((e, i) => (
@@ -107,6 +164,11 @@ export default function Agenda() {
             ))}
           </Stack>
         ))}
+        {view === 'liste' && when === 'next' && full.length > PREVIEW && (
+          <Group justify="center" mt="md">
+            <Button variant="default" onClick={() => setAll((v) => !v)}>{all ? 'Voir moins' : `Voir tout (${full.length})`}</Button>
+          </Group>
+        )}
       </Loading>
     </Page>
   );

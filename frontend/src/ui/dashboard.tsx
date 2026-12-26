@@ -14,7 +14,7 @@ export function Stats({ items }: { items: Stat[] }) {
         <div key={s.label} className="stat">
           <Text className="stat-label">{s.label}</Text>
           <Text className="stat-value tnum">{typeof s.value === 'number' ? <CountUp value={s.value} /> : s.value ?? '—'}</Text>
-          {s.hint && <Text size="xs" c="dimmed">{s.hint}</Text>}
+          {s.hint && <Text size="xs" className="stat-hint">{s.hint}</Text>}
         </div>
       ))}
     </div>
@@ -27,7 +27,7 @@ export function Activity() {
   const items = (list.data ?? []).slice(0, 5);
   if (!items.length) return null;
   return (
-    <Card padding="lg">
+    <Card padding="lg" className="dash-card">
       <Group justify="space-between" mb="sm">
         <Title order={2} fz="md">Activité récente</Title>
         <Anchor component={Link} to="/notifications" size="sm">Tout voir</Anchor>

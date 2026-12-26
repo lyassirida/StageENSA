@@ -1,27 +1,35 @@
 import { createTheme, Button, Card, Drawer, Modal, Table, type MantineColorsTuple } from '@mantine/core';
 
-// The violet of the sign-in page.
-const iris: MantineColorsTuple = [
-  '#f1efff', '#e0dcff', '#c4bcff', '#a99dff', '#9486fb', '#7a66f0', '#6f5ce6', '#6450d4', '#5643b8', '#46369a',
+// Graphite Marine: charcoal grays + marine blue. Index 5/6 carry the accent.
+const marine: MantineColorsTuple = [
+  '#eff6ff', '#dbeafe', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6', '#2563eb', '#1d4ed8', '#1e40af', '#1e3a8a', '#172554',
 ];
-// Neutral, near-black surfaces of the sign-in page.
+// Legacy slate scale (kept for colour="slate" usages).
+const slate: MantineColorsTuple = [
+  '#eef3f7', '#dde6ee', '#c6d6e3', '#adc2d4', '#96b1c8', '#7fa3c0', '#6d8faa', '#5b7b95', '#4a6780', '#33566e', '#24394a',
+];
+// Neutral graphite grays that follow the Volt palette.
 const night: MantineColorsTuple = [
-  '#eceefa', '#c3c7dd', '#9298b5', '#666c8a', '#2a313b', '#1d232c', '#141b24', '#0f141b', '#090c10', '#06080b',
+  '#f2f2f3', '#dcdce0', '#bdbdc4', '#9a9aa6', '#6f7076', '#4a4b50', '#3a3b40', '#2b2c31', '#1e1f23', '#151619', '#101114',
 ];
 
+const SANS = "'Manrope Variable', 'Geist Variable', system-ui, sans-serif";
+
+
 export const theme = createTheme({
-  primaryColor: 'iris',
-  primaryShade: 5,
-  colors: { iris, dark: night },
-  fontFamily: "'Geist Variable', system-ui, sans-serif",
-  headings: { fontFamily: "'Sora Variable', 'Geist Variable', system-ui, sans-serif", fontWeight: '600' },
-  defaultRadius: 'sm',
+  primaryColor: 'marine',
+  primaryShade: { light: 6, dark: 5 },
+  colors: { marine, slate, night },
+  fontSizes: { xs: '12px', sm: '13.5px', md: '14.5px', lg: '16px', xl: '18px' },
+  fontFamily: SANS,
+  headings: { fontFamily: SANS, fontWeight: '800', sizes: { h1: { fontSize: '32px', fontWeight: '800', lineHeight: '1.15' }, h2: { fontSize: '23px', lineHeight: '1.2' }, h3: { fontSize: '18px', lineHeight: '1.25' } } },
+  defaultRadius: 8,
   cursorType: 'pointer',
   components: {
-    Card: Card.extend({ defaultProps: { radius: 12, padding: 'lg' }, classNames: { root: 'glass' } }),
+    Card: Card.extend({ defaultProps: { radius: 10, padding: 22 }, classNames: { root: 'glass' } }),
     Table: Table.extend({ defaultProps: { verticalSpacing: 'md', horizontalSpacing: 'md' } }),
-    Modal: Modal.extend({ defaultProps: { centered: true, radius: 12, overlayProps: { backgroundOpacity: 0.6, blur: 8 } }, classNames: { content: 'sheet', header: 'sheet-head' } }),
-    Drawer: Drawer.extend({ defaultProps: { position: 'right', size: 'lg', offset: 10, radius: 12, overlayProps: { backgroundOpacity: 0.55, blur: 6 } }, classNames: { content: 'sheet', header: 'sheet-head' } }),
-    Button: Button.extend({ defaultProps: { radius: 'md' }, classNames: { root: 'btn' } }),
+    Modal: Modal.extend({ defaultProps: { centered: true, radius: 12, overlayProps: { backgroundOpacity: 0.65, blur: 6 } }, classNames: { content: 'sheet', header: 'sheet-head' } }),
+    Drawer: Drawer.extend({ defaultProps: { position: 'right', size: 'lg', offset: 10, radius: 12, overlayProps: { backgroundOpacity: 0.6, blur: 4 } }, classNames: { content: 'sheet', header: 'sheet-head' } }),
+    Button: Button.extend({ defaultProps: { radius: 8 }, classNames: { root: 'btn' } }),
   },
 });

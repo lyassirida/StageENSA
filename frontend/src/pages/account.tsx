@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Avatar, Badge, Button, Card, Group, SimpleGrid, Stack, Text, TextInput, Textarea, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
-import { IconEye, IconPencil } from '../ui/icons';
+import { IconCalendarEvent, IconEye, IconPencil } from '../ui/icons';
+import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAction, useApi } from '../lib/hooks';
 import { dateTime, initials, ROLES } from '../lib/format';
@@ -92,16 +93,25 @@ export function Account() {
       <Loading {...me} hasData={!!p} retry={me.reload}>
         {p && (
           <SimpleGrid cols={{ base: 1, md: 3 }} spacing="lg" style={{ alignItems: 'start' }}>
+            <Stack gap="lg">
             <Card padding="xl" ta="center">
               <Stack align="center" gap="sm">
                 <div className="halo">
-                  <Avatar size={112} radius={999} variant="gradient" gradient={{ from: 'var(--a)', to: 'var(--b)', deg: 135 }}>{initials(name)}</Avatar>
+                  <Avatar size={112} radius={999} style={{ background: 'var(--avatar-bg)', color: 'var(--avatar-ink)', fontWeight: 700 }}>{initials(name)}</Avatar>
                 </div>
                 <Title order={2} fz={22}>{name}</Title>
                 <Badge variant="light" size="lg">{ROLES[role]}{p.filiereCode ? ` · ${p.filiereCode}` : ''}</Badge>
                 <Text size="sm" c="dimmed" style={{ overflowWrap: 'anywhere' }}>{p.email}</Text>
               </Stack>
             </Card>
+            <Stack gap="lg">
+              <Card padding="lg">
+                <Title order={3} fz="md" mb={4}>Mon agenda</Title>
+                <Text size="sm" c="dimmed" mb="md">Entretiens, début et fin de stage, soutenance — toutes vos dates au même endroit.</Text>
+                <Button component={Link} to="/agenda" variant="light" leftSection={<IconCalendarEvent size={16} />} fullWidth>Voir mon agenda</Button>
+              </Card>
+            </Stack>
+            </Stack>
             <Stack style={{ gridColumn: 'span 2' }} className="span">
               <Card padding="xl">
                 {editing ? (

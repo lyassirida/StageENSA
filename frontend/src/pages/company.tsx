@@ -101,6 +101,24 @@ export function CompanyOffers() {
   const [editing, setEditing] = useState<any>(null);
   const { run } = useAction();
   const act = async (fn: () => Promise<unknown>, ok: string) => { if (await run(fn, ok)) list.reload(); };
+  const STATUSES: [string, string, string[], string][] = [
+    ['PUBLIEE', 'Publiées', ['PUBLIEE'], '#2fbfa5'],
+    ['EN_ATTENTE', 'En validation', ['EN_ATTENTE'], '#e0a83e'],
+    ['BROUILLON', 'Brouillons', ['BROUILLON'], '#8a9199'],
+    ['REFUSEE', 'Refusées', ['REFUSEE'], '#e05d5d'],
+    ['AUTRES', 'Autres', [], '#9b7ede'],
+  ];
+  const EMPTY: Record<string, [string, string]> = {
+    PUBLIEE: ['Aucune offre publiée', 'Publiez une offre pour la rendre visible aux étudiants.'],
+    EN_ATTENTE: ['Aucune offre en validation', 'Vos offres soumises apparaissent ici pendant la validation du coordinateur.'],
+    BROUILLON: ['Aucun brouillon', 'Vos offres pas encore envoyées sont gardées ici.'],
+    REFUSEE: ['Aucune offre refusée', 'Les offres refusées par le coordinateur apparaissent ici avec le motif.'],
+    AUTRES: ['Aucune autre offre', ''],
+  };
+  const grouped = (keys: string[]) => (list.data ?? []).filter((o: any) => keys.length ? keys.includes(o.statut) : !['PUBLIEE', 'EN_ATTENTE', 'BROUILLON', 'REFUSEE'].includes(o.statut));
+  const [tab, setTab] = useState<string | null>(null);
+  const active = STATUSES.find(([k, , keys]) => k === tab) ?? STATUSES.find(([, , keys]) => grouped(keys).length > 0) ?? STATUSES[0];
+  const items = grouped(active[2]);
 
   return (
     <Page title="Vos offres" description={user!.raisonSociale}
@@ -113,9 +131,17 @@ export function CompanyOffers() {
       actions={<Button leftSection={<IconPlus size={16} />} onClick={() => setEditing({})} disabled={user!.validee === false}>Nouvelle offre</Button>}>
       {user!.validee === false && <Alert color="yellow">Votre entreprise attend la validation d'un coordinateur avant de publier.</Alert>}
       <Loading {...list} hasData={!!list.data} retry={list.reload}>
-        {!list.data?.length ? <Card><Empty title="Aucune offre pour le moment" hint="Créez votre première offre pour recevoir des candidatures." /></Card> : (
-          <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} className="stagger">
-            {list.data.map((o) => (
+        {!list.data?.length ? <Card><Empty title="Aucune offre pour le moment" hint="Créez votre première offre pour recevoir des candidatures." /></Card> : (<>
+          <div className="offre-btns">
+            {STATUSES.filter(([, , keys]) => keys.length ? true : grouped(keys).length > 0).map(([k, label, keys, hex]) => (
+              <button key={k} type="button" onClick={() => setTab(k)} className={`offre-btn${active[0] === k ? ' on' : ''}`} style={{ '--s': hex } as React.CSSProperties}>
+                <i />{label}<span className="cnt">{grouped(keys).length}</span>
+              </button>
+            ))}
+          </div>
+          {items.length ? (
+            <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} className="stagger">
+            {items.map((o) => (
               <Card key={o.id} className="lift stripe" style={{ '--s': `var(--mantine-color-${STATUS[o.statut]?.[1] ?? 'gray'}-5)` } as React.CSSProperties}>
                 <Group justify="space-between" mb="md" wrap="nowrap">
                   <Status value={o.statut} />
@@ -140,8 +166,11 @@ export function CompanyOffers() {
                 </Group>
               </Card>
             ))}
-          </SimpleGrid>
-        )}
+            </SimpleGrid>
+          ) : (
+            <Card><Empty title={EMPTY[active[0]][0]} hint={EMPTY[active[0]][1]} /></Card>
+          )}
+        </>)}
       </Loading>
       <Activity />
       <Drawer opened={!!editing} onClose={() => setEditing(null)} title={editing?.id ? "Modifier l'offre" : 'Nouvelle offre'}>
@@ -204,6 +233,8 @@ function Candidate({ id, onChange }: { id: number; onChange: () => void }) {
   );
 }
 
+const PREVIEW = 3;
+
 export function CompanyApplications() {
   const list = useApi<any[]>('/candidatures/entreprise');
   const [open, setOpen] = useState<number | null>(null);
@@ -215,6 +246,14 @@ export function CompanyApplications() {
     ['En cours', 'grape', ['EN_EXAMEN', 'ENTRETIEN']],
     ['Traitées', 'teal', ['ACCEPTEE', 'CONFIRMEE', 'REFUSEE', 'RETIREE', 'ANNULEE']],
   ];
+  const [focus, setFocus] = useState<string | null>(null);
+  const candidate = (c: any) => (
+    <Card key={c.id} component="button" type="button" padding="lg" ta="left" className="clickable lift" onClick={() => setOpen(c.id)}>
+      <Person name={fullName(c.etudiant)} sub={c.etudiant.filiere.code} />
+      <Text size="sm" mt="sm" lineClamp={1}>{c.offre.titre}</Text>
+      <Group justify="space-between" mt="sm"><Text size="xs" c="dimmed">{date(c.dateCandidature)}</Text><Status value={c.statut} /></Group>
+    </Card>
+  );
   return (
     <Page title="Candidatures" description="Suivez chaque étudiant, de l'arrivée à la décision."
       stats={[
@@ -229,26 +268,54 @@ export function CompanyApplications() {
           <Select aria-label="Filtrer par offre" placeholder="Toutes les offres" clearable value={offer} onChange={setOffer}
             data={[...new Set<string>((list.data ?? []).map((c) => c.offre.titre))]} />
         </SimpleGrid>
-        <SimpleGrid cols={{ base: 1, md: 3 }} className="stagger" style={{ alignItems: 'start' }}>
-          {columns.map(([title, color, statuses]) => {
-            const items = shown.filter((c) => statuses.includes(c.statut));
-            return (
-              <div key={title} className="column" style={{ '--s': `var(--mantine-color-${color}-5)` } as React.CSSProperties}>
-                <Group justify="space-between" mb="sm"><Text fw={650} ff="heading">{title}</Text><Badge variant="light" color={color}>{items.length}</Badge></Group>
-                <Stack gap="sm">
-                  {items.length === 0 && <Text size="sm" c="dimmed" ta="center" py="xl">Personne ici.</Text>}
-                  {items.map((c) => (
-                    <Card key={c.id} component="button" type="button" padding="md" ta="left" className="clickable lift" onClick={() => setOpen(c.id)}>
-                      <Person name={fullName(c.etudiant)} sub={c.etudiant.filiere.code} />
-                      <Text size="sm" mt="sm">{c.offre.titre}</Text>
-                      <Group justify="space-between" mt="sm"><Text size="xs" c="dimmed">{date(c.dateCandidature)}</Text><Status value={c.statut} /></Group>
-                    </Card>
-                  ))}
-                </Stack>
-              </div>
-            );
-          })}
-        </SimpleGrid>
+        {focus ? (() => {
+          const [title, , statuses] = columns.find((c) => c[0] === focus)!;
+          const items = shown.filter((c) => statuses.includes(c.statut));
+          return (
+            <Stack gap="lg">
+              <Group justify="space-between">
+                <Title order={2} fz="lg">Candidatures {title.toLowerCase()} ({items.length})</Title>
+                <Button variant="default" onClick={() => setFocus(null)}>Retour aux trois colonnes</Button>
+              </Group>
+              {!items.length && <Card><Empty title="Personne ici" /></Card>}
+              {[...new Set<string>(items.map((c) => c.offre.titre))].map((name) => {
+                const group = items.filter((c) => c.offre.titre === name);
+                return (
+                  <Stack key={name} gap="sm">
+                    <Title order={3} fz="sm">{name} · {group.length}</Title>
+                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} className="stagger">{group.map(candidate)}</SimpleGrid>
+                  </Stack>
+                );
+              })}
+            </Stack>
+          );
+        })() : (
+          <Stack gap="xl">
+            {columns.map(([title, color, statuses]) => {
+              const items = shown.filter((c) => statuses.includes(c.statut));
+              return (
+                <div key={title}>
+                  <div className="group-head">
+                    <span className="gbar" style={{ background: `var(--mantine-color-${color}-5)` }} />
+                    {title}<span className="cnt">{items.length}</span>
+                  </div>
+                  {items.length === 0 ? (
+                    <Card padding="lg"><Text size="sm" c="dimmed" ta="center" py="sm">Personne ici pour le moment.</Text></Card>
+                  ) : (
+                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg" className="stagger">
+                      {items.slice(0, PREVIEW).map(candidate)}
+                    </SimpleGrid>
+                  )}
+                  {items.length > PREVIEW && (
+                    <Group justify="center" mt="md">
+                      <Button variant="light" onClick={() => { setFocus(title); window.scrollTo({ top: 0 }); }}>Voir plus ({items.length - PREVIEW})</Button>
+                    </Group>
+                  )}
+                </div>
+              );
+            })}
+          </Stack>
+        )}
       </Loading>
       <Drawer opened={open !== null} onClose={() => setOpen(null)} title="Dossier du candidat">
         {open !== null && <Candidate id={open} onChange={list.reload} />}

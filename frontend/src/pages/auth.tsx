@@ -13,7 +13,7 @@ function Frame({ title, subtitle, width = 420, children }: { title: string; subt
     <div className="auth-grid">
       <Stack w="100%" maw={width} gap="lg">
         <Stack align="center" gap={8}>
-          <ThemeIcon size={60} radius={20} variant="gradient" gradient={{ from: '#8272f4', to: '#4ecbdc', deg: 135 }}><IconSchool size={32} /></ThemeIcon>
+          <ThemeIcon size={60} radius={20} variant="light"><IconSchool size={32} /></ThemeIcon>
           <Title order={1} fz={30} ta="center" className="grad-text" mt="xs">{title}</Title>
           <Text c="dimmed" ta="center">{subtitle}</Text>
         </Stack>
