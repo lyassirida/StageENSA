@@ -1,0 +1,103 @@
+\chapter{Analyse et spécification des besoins}
+
+\section{Introduction}
+Une ingénierie logicielle rigoureuse exige une formalisation précise des besoins fonctionnels et non fonctionnels avant toute implémentation. Ce chapitre analyse les limites du suivi traditionnel des stages, décrit de manière détaillée les acteurs de \textbf{StageENSA}, synthétise les besoins et les 48 règles de gestion (\rg{RG1}--\rg{RG48}), et illustre la couverture fonctionnelle à travers le diagramme global de cas d'utilisation actualisé.
+
+\section{Analyse des limites de l'existant}
+En l'absence d'une plateforme centralisée, la gestion manuelle des stages (courriels, feuilles de calcul partagées et formulaires papier) présente plusieurs insuffisances récurrentes :
+\begin{itemize}
+    \item \textbf{Dispersion de l'information} : offres, candidatures, conventions et rapports circulent sur plusieurs canaux hétérogènes sans source unique de vérité.
+    \item \textbf{Suivi difficile des délais et relances manuelles} : les échéances de confirmation d'offres, de signature de conventions et de dépôt des rapports périodiques sont suivies manuellement, ce qui favorise les oublis.
+    \item \textbf{Risque d'erreurs lors de la planification des soutenances} : la constitution des jurys et l'affectation des salles sans contrôle automatisé de chevauchement exposent à des conflits horaires.
+    \item \textbf{Absence de traçabilité et d'isolation fine} : les validations, refus motivés et modifications de notes ne disposent pas d'un journal d'audit structuré ni d'un cloisonnement automatique par filière.
+\end{itemize}
+
+\section{Identification et description des acteurs}
+Le système repose sur quatre acteurs humains principaux — correspondant exactement aux quatre valeurs de l'énumération \code{Role} du backend — et un acteur secondaire automatisé.
+
+\begin{table}[H]
+\centering
+\caption{Acteurs et périmètres de responsabilité dans StageENSA}
+\label{tab:acteurs}
+\small
+\begin{tabularx}{\textwidth}{@{} L{3.0cm} L{2.5cm} Y @{}}
+\toprule
+\textbf{Acteur} & \textbf{Type / Portée} & \textbf{Responsabilités principales} \\
+\midrule
+\textbf{Étudiant} & Principal (personnel) & S'inscrire (soumis à validation coordinateur), gérer son profil et son CV, consulter et filtrer le catalogue d'offres, postuler (max. 5 candidatures actives), suivre/retirer ses candidatures, confirmer une offre acceptée sous 7 jours, déposer la convention signée, déposer les rapports d'avancement et le rapport final, consulter ses échéances, son planning de soutenance et sa note finale, échanger par messagerie interne avec son encadrant, son entreprise associée et son coordinateur. \\
+\addlinespace
+\textbf{Entreprise} & Principal (propre compte) & S'inscrire (validation globale requise avant publication), gérer son profil, créer/modifier/soumettre/clôturer des offres, examiner les candidatures reçues et les profils candidats, planifier des entretiens, accepter ou refuser avec motif, compléter les conventions, demander des avenants, commenter les rapports, évaluer le stagiaire en fin de stage et échanger par messagerie interne avec les étudiants associés. \\
+\addlinespace
+\textbf{Enseignant} & Principal (affecté) & Gérer son profil, consulter les étudiants qui lui sont affectés (max. 8 par année universitaire), consulter et commenter les rapports d'avancement, participer aux jurys de soutenance, saisir ses notes, demander de manière motivée la modification d'une note verrouillée et échanger par messagerie interne avec les étudiants encadrés. \\
+\addlinespace
+\textbf{Coordinateur} & Principal (filière ; global pour entreprises) & Gérer son profil, valider ou refuser les comptes étudiants de sa filière, valider ou refuser les comptes entreprises (global), valider ou refuser les offres, conventions et avenants de sa filière, créer des comptes enseignants, affecter les encadrants pédagogiques, constituer les jurys et planifier les soutenances sans conflit, valider les procès-verbaux, traiter les demandes de modification de note, consulter le tableau de bord, exporter les listes, consulter le journal d'audit, administrer les paramètres et clôturer l'année universitaire. \\
+\addlinespace
+\textbf{Système} & Secondaire (automatique) & Exécuter les tâches planifiées (\code{SchedulerService}) : clôturer les offres expirées, expirer les acceptations non confirmées à J+7, alerter sur les conventions non signées (\rg{RG28}) et sur les retards de rapports (\rg{RG33}) avec déduplication quotidienne, et émettre les notifications liées aux événements métier et aux nouveaux messages. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Spécification des besoins fonctionnels}
+Les besoins fonctionnels couvrent l'ensemble du cycle de vie d'un stage, organisés en huit domaines cohérents :
+\begin{enumerate}
+    \item \textbf{Gestion des comptes et authentification} : inscription étudiante et entreprise avec contrôle de validation avant accès complet, connexion/déconnexion sécurisée, gestion du profil et création des comptes enseignants par le coordinateur.
+    \item \textbf{Gestion des offres de stage} : création en brouillon, soumission pour validation, publication, édition restreinte une fois publiée (\rg{RG12}), suppression ou clôture conditionnelle (\rg{RG14}) et catalogue filtrable (recherche, type, ville, compétence, entreprise).
+    \item \textbf{Gestion des candidatures et entretiens} : soumission avec vérification d'éligibilité filière/année (\rg{RG16}) et plafond (\rg{RG17}), planification d'entretiens futurs, acceptation/refus motivé, retrait et confirmation unique par type de stage et année (\rg{RG23}).
+    \item \textbf{Conventions et avenants} : création automatique à la confirmation, complétion entreprise, validation coordinateur avec génération PDF numérotée (\rg{RG30}), dépôt de la version signée et demandes d'avenants pour toute convention déjà signée (\rg{RG29}).
+    \item \textbf{Suivi pédagogique et rapports} : affectation d'encadrants pédagogiques, dépôt périodique des rapports d'avancement et du rapport final, commentaires horodatés et immuables (\rg{RG35}) et évaluation finale du tuteur entreprise.
+    \item \textbf{Soutenances, jurys et notation} : planification réservée aux PFE (\rg{RG37}), vérification du rapport final (\rg{RG38}), jury de 3 enseignants distincts incluant l'encadrant (\rg{RG39}), contrôle d'absence de conflit salle/jury sur 45 minutes (\rg{RG40}), calcul automatique pondéré (\rg{RG41}), attribution de mention (\rg{RG42}) et verrouillage post-PV avec demande motivée de modification (\rg{RG43}).
+    \item \textbf{Pilotage, audit et paramétrage} : tableau de bord analytique et taux de placement (\rg{RG47}), exports CSV/Excel, journal d'audit (\rg{RG45}), gestion des paramètres dynamiques (\rg{RG46}) et clôture d'année universitaire (\rg{RG48}).
+    \item \textbf{Communication et expérience utilisateur} : notifications in-app synchronisées, \textbf{messagerie interne sécurisée avec pièces jointes}, prévisualisation PDF intégrée, interface multilingue (FR/EN/AR avec RTL) et thèmes clair/sombre.
+\end{enumerate}
+
+\section{Spécification des besoins non fonctionnels}
+\begin{itemize}
+    \item \textbf{Sécurité} : mots de passe hachés avec BCrypt, authentification JWT signée transmise par cookie \code{HttpOnly}, contrôle d'accès côté backend (\code{@PreAuthorize} et vérifications métier), hygiène des DTO (aucune fuite de hash ou de chemin disque), protection contre le \emph{path traversal} et les liens symboliques, validation des signatures magiques PDF (\code{\%PDF-}) et liste blanche d'extensions pour les pièces jointes (10 Mo max.).
+    \item \textbf{Intégrité et traçabilité} : transactions Spring (\code{@Transactional}), contraintes d'unicité SQL, machine à états stricte sur les offres, candidatures et conventions, et journalisation systématique des validations et refus.
+    \item \textbf{Fiabilité et disponibilité} : déduplication quotidienne des alertes automatisées pour éviter toute pollution de la boîte de notifications, gestion centralisée des erreurs HTTP (\code{GlobalExceptionHandler}) sans divulgation de traces internes.
+    \item \textbf{Ergonomie et accessibilité} : design responsive bureau/mobile, contraste adapté aux modes clair et sombre, navigation rapide et support natif de la lecture droite-gauche (RTL) en langue arabe.
+    \item \textbf{Maintenabilité} : séparation nette en couches (contrôleurs, services, dépôts, entités), typage strict TypeScript côté frontend et internationalisation centralisée via dictionnaires de traduction.
+\end{itemize}
+
+\section{Synthèse des règles de gestion (RG1 à RG48)}
+Le tableau~\ref{tab:rg-synthese} récapitule les 48 règles de gestion effectivement appliquées dans la couche service et reflétées dans l'interface utilisateur.
+
+\begin{longtable}{@{} L{2.4cm} L{2.6cm} L{10.6cm} @{}}
+\caption{Synthèse des 48 règles de gestion implémentées dans StageENSA}
+\label{tab:rg-synthese} \\
+\toprule
+\textbf{Domaine} & \textbf{Références} & \textbf{Principales contraintes métier appliquées} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Domaine} & \textbf{Références} & \textbf{Principales contraintes métier appliquées} \\
+\midrule
+\endhead
+Comptes et sécurité & \rg{RG1}--\rg{RG6} & Unicité de l'email et hachage BCrypt ; un seul rôle par compte ; validation entreprise préalable à la publication ; rattachement étudiant (filière, année, numéro unique) et validation par le coordinateur de filière avant connexion ; désactivation sans suppression si lié ; isolation stricte par utilisateur, rôle et filière. \\
+\addlinespace
+Offres de stage & \rg{RG7}--\rg{RG14} & Offre liée à 1 entreprise et 1..N filières ; durées réglementées par type (Initiation 1--2 mois, Été 2--3 mois, PFE 4--6 mois) ; cycle d'états strict avec motif obligatoire si refus ; cohérence des dates ; visibilité conditionnée au statut \code{PUBLIEE} et à la date limite ; immutabilité des champs essentiels d'une offre publiée ; clôture automatique à expiration ou atteinte des places ; clôture au lieu de suppression si des candidatures existent. \\
+\addlinespace
+Candidatures et entretiens & \rg{RG15}--\rg{RG23} & Unicité étudiant/offre ; éligibilité filière et année (PFE réservé en dernière année) ; maximum 5 candidatures actives ; transitions strictes et retrait avant acceptation ; motif obligatoire si refus ; acceptations bornées par le nombre de places ; date d'entretien future avec notification ; confirmation sous 7 jours annulant les autres acceptations et expiration automatique ; un seul stage confirmé par type et par année. \\
+\addlinespace
+Conventions et avenants & \rg{RG24}--\rg{RG30} & Génération automatique à la confirmation (1--1) ; validation du tuteur, sujet, missions et gratification ; cycle d'états strict (\code{BROUILLON}, \code{A\_VALIDER}, \code{VALIDEE}, \code{SIGNEE}, \code{REFUSEE}, \code{ANNULEE}) ; impossibilité de démarrer sans signature ; alerte coordinateur J-7 dédupliquée ; modification d'une convention signée uniquement via \code{Avenant} ; PDF numéroté \code{CONV-ANNEE-NNNN}. \\
+\addlinespace
+Encadrement et suivi & \rg{RG31}--\rg{RG36} & Un encadrant pédagogique et un tuteur entreprise par convention signée ; plafond de 8 étudiants encadrés par enseignant et par année ; rapport d'avancement tous les 15 jours avec alerte de retard dédupliquée ; fenêtre de dépôt encadrée ; commentaires horodatés non supprimables ; évaluation tuteur unique après la fin du stage (notes 0--20). \\
+\addlinespace
+Soutenances et notation & \rg{RG37}--\rg{RG43} & Soutenance réservée aux PFE ; rapport final PDF ($\le$ 20 Mo) requis avant planification ; jury de 3 enseignants distincts incluant l'encadrant ; absence de conflit salle/enseignant sur créneau de 45 min ; note finale PFE = 60\,\% moyenne jury + 40\,\% tuteur ; admission $\ge$ 10/20 et mentions automatiques ; verrouillage après validation du PV et demande motivée de modification. \\
+\addlinespace
+Gouvernance et pilotage & \rg{RG44}--\rg{RG48} & Notifications in-app (et e-mail optionnel) ; historisation de chaque validation/refus (\code{HistoriqueValidation}) ; paramétrage dynamique en base (\code{ParametreConfig}) ; taux de placement par filière et année ; clôture annuelle entraînant un archivage en lecture seule. \\
+\bottomrule
+\end{longtable}
+
+\section{Diagramme global de cas d'utilisation}
+La figure~\ref{fig:use-case} présente le diagramme global de cas d'utilisation actualisé de StageENSA. Il regroupe les acteurs principaux à gauche (\textbf{Étudiant}, \textbf{Entreprise}, \textbf{Enseignant}, \textbf{Coordinateur}) et l'acteur secondaire \textbf{Système} à droite, et intègre l'ensemble des fonctionnalités réalisées, y compris la validation des comptes étudiants, la gestion des avenants, les demandes de modification de note ainsi que la \textbf{messagerie interne} et sa notification associée.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/uml/diagramme_cas_utilisation.png}
+    \caption{Diagramme global de cas d'utilisation de la plateforme StageENSA (version actualisée)}
+    \label{fig:use-case}
+\end{figure}
+
+\section{Conclusion du chapitre}
+L'analyse des besoins a permis d'établir un contrat fonctionnel et non fonctionnel complet, appuyé sur les 48 règles de gestion et formalisé par le diagramme global de cas d'utilisation. Le chapitre suivant traduit ces exigences en une architecture logicielle et une modélisation UML détaillées.

@@ -12,7 +12,7 @@ Ce document regroupe les **9 diagrammes UML finaux** de la plateforme **StageENS
   <img src="./images/diagramme_cas_utilisation.png" alt="Diagramme global de cas d'utilisation StageENSA" width="760" />
 </p>
 <p align="center">
-  <em>Figure 1 — Acteurs principaux à gauche (Étudiant, Entreprise, Enseignant, Coordinateur par filière) et acteur secondaire à droite (Système). Inclut la validation des comptes étudiants et entreprises, les offres, candidatures, conventions, avenants, suivi, soutenances, notation, audit et traitements automatiques.</em><br />
+  <em>Figure 1 — Acteurs principaux à gauche (Étudiant, Entreprise, Enseignant, Coordinateur par filière) et acteur secondaire à droite (Système). Inclut la validation des comptes étudiants et entreprises, les offres, candidatures, conventions, avenants, suivi, soutenances, notation, audit, messagerie interne et traitements automatiques.</em><br />
   <a href="./puml/diagramme_cas_utilisation.puml">Source PlantUML (.puml)</a>
 </p>
 
@@ -24,7 +24,7 @@ Ce document regroupe les **9 diagrammes UML finaux** de la plateforme **StageENS
   <img src="./images/diagramme_classes.png" alt="Diagramme de classes du domaine StageENSA" width="760" />
 </p>
 <p align="center">
-  <em>Figure 2 — Modèle de classes du domaine : héritage depuis <code>Compte</code>, validation d'inscription (<code>validee</code>, <code>motifRefus</code>) sur <code>Etudiant</code> et <code>Entreprise</code>, entités <code>Avenant</code> et <code>DemandeModificationNote</code>, attributs et cardinalités.</em><br />
+  <em>Figure 2 — Modèle de classes du domaine : héritage depuis <code>Compte</code>, validation d'inscription (<code>validee</code>, <code>motifRefus</code>) sur <code>Etudiant</code> et <code>Entreprise</code>, entités <code>Message</code> (messagerie interne avec pièces jointes et suivi de lecture), <code>Avenant</code> et <code>DemandeModificationNote</code>, attributs et cardinalités.</em><br />
   <a href="./puml/diagramme_classes.puml">Source PlantUML (.puml)</a>
 </p>
 
@@ -106,6 +106,6 @@ Ce document regroupe les **9 diagrammes UML finaux** de la plateforme **StageENS
   <img src="./images/diagramme_architecture.png" alt="Diagramme d'architecture logicielle en couches" width="880" />
 </p>
 <p align="center">
-  <em>Figure 9 — Organisation logique en trois couches : Présentation, Application (contrôle d'accès, contrôleurs, services métier, planificateur, génération documentaire, accès aux données) et Persistance (base applicative, base de tests isolée, stockage sécurisé des documents PDF).</em><br />
+  <em>Figure 9 — Organisation logique en trois couches : Présentation (interface web multilingue FR/EN/AR RTL, thèmes clair/sombre), Application (contrôle d'accès, contrôleurs, services métier RG1–RG48 & messagerie interne, planificateur, génération documentaire, accès aux données) et Persistance (base unique <code>stage_ensa</code>, stockage sécurisé des PDF et pièces jointes).</em><br />
   <a href="./puml/diagramme_architecture.puml">Source PlantUML (.puml)</a>
 </p>

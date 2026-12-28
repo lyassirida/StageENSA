@@ -19,7 +19,7 @@ skinparam ArrowColor #475569
 title StageENSA — Diagramme de classes du domaine
 
 ' Organisation visuelle logique :
-' 1) Comptes, notifications & configuration (Compte, Etudiant, Entreprise, Coordinateur, Enseignant, Notification, HistoriqueValidation, ParametreConfig)
+' 1) Comptes, notifications, messagerie & configuration (Compte, Etudiant, Entreprise, Coordinateur, Enseignant, Notification, Message, HistoriqueValidation, ParametreConfig)
 ' 2) Référentiels, offres & candidatures (Filiere, AnneeUniversitaire, OffreStage, Candidature, Entretien)
 ' 3) Conventions & suivi (Convention, Avenant, RapportAvancement)
 ' 4) Soutenance, jury & évaluation (EvaluationTuteur, Salle, Soutenance, JuryMembre, DemandeModificationNote, CommentaireRapport)
@@ -204,6 +204,17 @@ class Notification {
   +dateCreation : DateTime
 }
 
+class Message {
+  +id : Long
+  +contenu : String
+  +pieceJointePath : String
+  +pieceJointeNom : String
+  +pieceJointeType : String
+  +pieceJointeTaille : Long
+  +lu : Boolean
+  +dateEnvoi : DateTime
+}
+
 class HistoriqueValidation {
   +id : Long
   +entiteType : String
@@ -255,5 +266,7 @@ Soutenance "1" -- "*" DemandeModificationNote
 DemandeModificationNote "*" -- "1" Enseignant : demandeur
 
 Notification "*" -- "1" Compte : destinataire
+Message "*" -- "1" Compte : expediteur
+Message "*" -- "1" Compte : destinataire
 HistoriqueValidation "*" -- "0..1" Compte : acteur
 @enduml

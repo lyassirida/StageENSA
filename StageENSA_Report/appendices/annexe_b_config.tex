@@ -1,0 +1,44 @@
+\chapter{Extrait de configuration technique (sans secrets)}
+\label{annexe:config}
+
+Par mesure de sécurité, aucun mot de passe, clé secrète JWT ou identifiant personnel ne figure dans ce rapport. L'extrait suivant illustre la structure du fichier \code{backend/src/main/resources/application.yml} utilisant des variables d'environnement externalisées :
+
+\begin{lstlisting}[language=bash,caption={Variables de configuration applicatives (extrait anonymisé de \code{application.yml})}]
+server:
+  port: 8080
+
+spring:
+  application:
+    name: stage-ensa
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
+  datasource:
+    url: ${DB_URL}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER}
+    password: ${DB_PASS}
+  jpa:
+    hibernate:
+      ddl-auto: update
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: 86400000
+  storage:
+    upload-dir: ./uploads
+  mail:
+    enabled: ${APP_MAIL_ENABLED:false}
+\end{lstlisting}
+
+\section*{Organisation du projet LaTeX}
+L'ensemble du présent rapport est modulaire et éditable. Pour le compiler localement ou sur Overleaf :
+\begin{enumerate}
+    \item Placer les deux logos officiels manquants dans \code{images/logos/} sous les noms \code{logo\_usms.png} et \code{logo\_iid.png} (\code{logo\_ensa\_khouribga.png} est déjà inclus).
+    \item Optionnellement, ajouter les captures authentifiées manquantes dans \code{images/screenshots/} (\code{login\_page.png}, \code{etudiant\_dashboard.png}, \code{enseignant\_dashboard.png}, \code{coordinateur\_dashboard.png}, \code{messagerie\_interne.png}).
+    \item Compiler avec \code{pdflatex main.tex}, \code{bibtex main}, puis deux passes \code{pdflatex main.tex} afin de générer la table des matières, les listes de figures/tableaux et la bibliographie.
+\end{enumerate}

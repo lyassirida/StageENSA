@@ -1,0 +1,35 @@
+\chapter{Principaux points de terminaison de l'API REST}
+\label{annexe:api}
+
+Cette annexe synthétise les principaux endpoints REST exposés par le backend Spring Boot (préfixe \code{/api}). La documentation OpenAPI complète et interactive est accessible en environnement local sur \code{/swagger-ui.html}.
+
+\begin{longtable}{@{} L{1.4cm} L{6.8cm} L{7.4cm} @{}}
+\toprule
+\textbf{Méthode} & \textbf{Endpoint} & \textbf{Rôle / Description} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Méthode} & \textbf{Endpoint} & \textbf{Rôle / Description} \\
+\midrule
+\endhead
+\code{POST} & \code{/api/auth/login} & Authentification (émet le cookie \code{HttpOnly} \code{STAGEENSA\_TOKEN}). \\
+\code{POST} & \code{/api/auth/logout} & Déconnexion (suppression du cookie de session). \\
+\code{GET} & \code{/api/auth/session} & Informations du compte actuellement authentifié. \\
+\code{POST} & \code{/api/auth/register/etudiant} & Inscription d'un étudiant (statut initial en attente). \\
+\code{GET} & \code{/api/auth/profil/etudiant/cv/preview} & Prévisualisation PDF sécurisée du CV de l'étudiant. \\
+\midrule
+\code{GET} & \code{/api/offres/catalogue} & Catalogue public/étudiant filtrable (recherche, type, ville, compétence, entreprise). \\
+\code{GET} & \code{/api/offres/entreprise} & Liste des offres de l'entreprise connectée. \\
+\code{GET} & \code{/api/offres/toutes} & Vue complète des offres pour le coordinateur. \\
+\code{POST} & \code{/api/offres/\{id\}/soumettre} & Soumission d'une offre brouillon pour validation. \\
+\midrule
+\code{GET} & \code{/api/candidatures/entreprise} & Candidatures reçues par l'entreprise connectée. \\
+\midrule
+\code{GET} & \code{/api/messages/conversations} & Liste des correspondants autorisés avec dernier message et compteur non lus. \\
+\code{GET} & \code{/api/messages/avec/\{correspondantId\}} & Historique chronologique d'une conversation autorisée. \\
+\code{POST} & \code{/api/messages/avec/\{correspondantId\}} & Envoi d'un message texte et/ou d'une pièce jointe (\code{multipart/form-data}, 10 Mo max.). \\
+\code{POST} & \code{/api/messages/avec/\{correspondantId\}/lire} & Marquage des messages reçus comme lus. \\
+\code{GET} & \code{/api/messages/non-lus} & Nombre total de messages non lus pour l'utilisateur connecté. \\
+\code{GET} & \code{/api/messages/\{messageId\}/piece-jointe} & Téléchargement sécurisé d'une pièce jointe autorisée. \\
+\bottomrule
+\end{longtable}

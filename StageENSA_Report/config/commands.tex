@@ -1,0 +1,83 @@
+% =============================================================================
+% Commandes personnalisées — StageENSA Report
+% =============================================================================
+
+% Encadré d'information sobre aux accents Indigo
+\newtcolorbox{stagebox}[1]{
+    enhanced,
+    breakable,
+    colback=stageIndigoSoft,
+    colframe=stageIndigo,
+    coltitle=stageDark,
+    fonttitle=\bfseries\small,
+    title={#1},
+    boxrule=0pt,
+    leftrule=3pt,
+    arc=2pt,
+    top=8pt,
+    bottom=8pt,
+    left=10pt,
+    right=10pt
+}
+
+% Encadré d'avertissement / limite vérifiée
+\newtcolorbox{notebox}[1]{
+    enhanced,
+    breakable,
+    colback=stageBgLight,
+    colframe=stageSlate,
+    coltitle=stageDark,
+    fonttitle=\bfseries\small,
+    title={#1},
+    boxrule=0.5pt,
+    leftrule=3pt,
+    arc=2pt,
+    top=8pt,
+    bottom=8pt,
+    left=10pt,
+    right=10pt
+}
+
+% Inclusion intelligente d'une capture d'écran réelle (aucune image factice)
+\newcommand{\stageScreenshot}[4]{%
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{images/screenshots/#1}{%
+            \setlength{\fboxsep}{0pt}%
+            \setlength{\fboxrule}{0.6pt}%
+            \fcolorbox{stageBorder}{stageWhite}{\includegraphics[width=#2]{images/screenshots/#1}}%
+        }{%
+            \begin{tcolorbox}[
+                colback=stageBgLight,
+                colframe=stageBorder,
+                width=#2,
+                arc=3pt,
+                halign=center,
+                top=18pt,
+                bottom=18pt
+            ]
+                \small\color{stageSlate}
+                \textbf{[Capture d'écran à insérer : \nolinkurl{#1}]}\\[4pt]
+                \footnotesize Placer la capture réelle authentifiée dans \nolinkurl{images/screenshots/#1}
+            \end{tcolorbox}%
+        }%
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+% Inclusion intelligente d'un logo institutionnel (jamais de logo inventé)
+\newcommand{\stageLogo}[3]{%
+    \IfFileExists{images/logos/#1}{%
+        \includegraphics[height=#2,keepaspectratio]{images/logos/#1}%
+    }{%
+        \fcolorbox{stageSlate}{stageBgLight}{%
+            \parbox[c][#2][c]{3.4cm}{\centering\scriptsize\color{stageSlate}\textbf{Logo officiel manquant}\\#3\\{\tiny\nolinkurl{images/logos/#1}}}%
+        }%
+    }%
+}
+
+% Raccourcis typographiques
+\newcommand{\rg}[1]{\textbf{\color{stageIndigoDark}#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\role}[1]{\textbf{#1}}

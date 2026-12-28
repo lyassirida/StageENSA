@@ -1,0 +1,32 @@
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+\thispagestyle{plain}
+
+\section*{Bilan général}
+Le projet \textbf{StageENSA}, réalisé dans le cadre du module JEE en 4\up{ème} année de la filière \textbf{Informatique et Ingénierie de Données (IID)} à l'ENSA Khouribga, a abouti à une plateforme web complète, cohérente et sécurisée dédiée à la gestion des stages d'initiation, des stages d'été et des projets de fin d'études.
+
+\section*{Objectifs atteints}
+L'ensemble des axes majeurs fixés au départ a été concrétisé dans le code source :
+\begin{itemize}
+    \item centralisation du cycle de vie complet des stages autour de quatre rôles (\textbf{Étudiant}, \textbf{Entreprise}, \textbf{Enseignant}, \textbf{Coordinateur}) et de tâches planifiées automatisées (\textbf{Système}) ;
+    \item application effective des \textbf{48 règles de gestion (\rg{RG1}--\rg{RG48})} côté backend et côté frontend, incluant la validation préalable des comptes étudiants et entreprises et l'isolation par filière ;
+    \item sécurité applicative soignée : JWT en cookie \code{HttpOnly}, BCrypt, hygiène des DTO, protection des dépôts et téléchargements de fichiers ;
+    \item génération documentaire (conventions PDF numérotées, exports CSV/Excel) et prévisualisation PDF intégrée ;
+    \item mise en place d'une \textbf{messagerie interne sécurisée} avec pièces jointes et autorisation strictement fondée sur les relations académiques réelles ;
+    \item expérience utilisateur soignée : thèmes clair et sombre, accent Indigo (\code{\#6366F1}) et internationalisation complète \textbf{FR / EN / AR} avec bascule automatique \textbf{RTL}.
+\end{itemize}
+
+\section*{Difficultés rencontrées et compétences acquises}
+Ce projet nous a confrontés à des défis concrets d'ingénierie logicielle : modélisation de machines à états interdépendantes, prévention des conflits horaires de soutenance, synchronisation des compteurs de notifications et de messages non lus, sécurisation des flux de fichiers binaires et adaptation complète d'une interface moderne au sens de lecture RTL. Il a consolidé nos compétences en architecture Spring Boot / Spring Security, modélisation JPA/MySQL, développement React/TypeScript, conception UML et gestion de projet collaboratif sous Git/GitHub.
+
+\section*{Limites actuelles et perspectives d'évolution}
+Plusieurs améliorations peuvent être envisagées pour les versions futures (sans faire partie de l'implémentation actuelle) :
+\begin{itemize}
+    \item \textbf{Activation et supervision SMTP} : raccordement à un serveur de messagerie institutionnel pour activer les notifications par e-mail (\rg{RG44}) en complément des alertes in-app.
+    \item \textbf{Signature électronique certifiée} : intégration d'un prestataire de signature électronique (conforme eIDAS ou équivalent) pour dématérialiser intégralement la validation des conventions.
+    \item \textbf{Communication temps réel par WebSocket} : remplacement du rafraîchissement périodique de la messagerie et des notifications par un canal bidirectionnel WebSocket/STOMP.
+    \item \textbf{Industrialisation et déploiement} : conteneurisation via Docker Compose (frontend, backend, MySQL) et pipeline d'intégration continue exécutant automatiquement les tests sur une base éphémère isolée.
+    \item \textbf{Application mobile et tableaux de bord avancés} : extension mobile pour les étudiants et indicateurs prédictifs d'adéquation entre compétences et offres de stage.
+\end{itemize}
+
+\clearpage

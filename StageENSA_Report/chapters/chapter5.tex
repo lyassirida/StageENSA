@@ -1,0 +1,119 @@
+\chapter{Réalisation et implémentation}
+
+\section{Introduction}
+Ce chapitre présente la concrétisation des spécifications et de la conception au sein de l'application \textbf{StageENSA}. Chaque module majeur est décrit selon son objectif, les acteurs impliqués, son fonctionnement technique et son rendu interface. Seules les captures d'écran réelles et vérifiées de la dernière version sont affichées ; les écrans authentifiés non encore capturés sont signalés par des emplacements explicites.
+
+\section{Authentification, inscription et gestion des comptes}
+Le contrôleur \code{AuthController} (\code{/api/auth/*}) et le service \code{AuthService} assurent :
+\begin{itemize}
+    \item la connexion (\code{POST /api/auth/login}) avec contrôle du mot de passe BCrypt, du rôle attendu, de l'état \code{actif} et du statut \code{validee} (pour les étudiants, l'accès est refusé tant que le compte est en attente ou refusé) ;
+    \item la déconnexion (\code{POST /api/auth/logout}) effaçant le cookie \code{HttpOnly} \code{STAGEENSA\_TOKEN} ;
+    \item l'inscription étudiante (\code{POST /api/auth/register/etudiant}) enregistrant le compte en attente de validation du coordinateur de sa filière, et l'inscription entreprise ;
+    \item la consultation de la session (\code{GET /api/auth/session}) et la gestion du profil personnel, y compris le téléversement, le téléchargement et la \textbf{prévisualisation PDF intégrée} du CV étudiant (\code{GET /api/auth/profil/etudiant/cv/preview}).
+\end{itemize}
+
+\stageScreenshot{login_page.png}{0.88\textwidth}{Page de connexion et d'inscription de StageENSA (sélecteur de rôle, langue et thème)}{fig:shot-login}
+
+\section{Espace étudiant}
+Accessible exclusivement aux étudiants validés, l'espace étudiant (\code{student.tsx}, \code{EtudiantDashboardController}) centralise :
+\begin{itemize}
+    \item le \textbf{tableau de bord} synthétisant les candidatures actives, la convention en cours, les échéances prochaines et les alertes ;
+    \item le \textbf{catalogue des offres} filtrable par mot-clé, type, ville, compétence et entreprise (\code{GET /api/offres/catalogue}) ;
+    \item le \textbf{suivi des candidatures} avec dépôt de candidature, retrait avant acceptation, consultation des motifs de refus et confirmation sous 7 jours (\rg{RG22}) ;
+    \item la \textbf{gestion de la convention} (téléchargement du PDF numéroté et dépôt de la version signée) ;
+    \item le \textbf{dépôt des rapports} d'avancement périodiques et du rapport final (PDF $\le$ 20 Mo) ainsi que la consultation du planning de soutenance et de la note finale.
+\end{itemize}
+
+\stageScreenshot{etudiant_dashboard.png}{0.92\textwidth}{Tableau de bord de l'espace Étudiant (à capturer avec un compte étudiant validé)}{fig:shot-student}
+
+\section{Espace entreprise}
+L'espace entreprise (\code{company.tsx}) permet aux partenaires validés de piloter leurs offres et leurs stagiaires :
+\begin{itemize}
+    \item \textbf{gestion complète des offres} : indicateurs clés en bandeau supérieur (offres publiées, en validation, postes proposés, candidatures reçues), filtres de statut en barre pleine largeur soulignée d'Indigo (\textbf{Publiées}, \textbf{En validation}, \textbf{Brouillons}, \textbf{Refusées}), création en brouillon, soumission, édition restreinte sur offre publiée (\rg{RG12}), correction préalable avant resoumission d'une offre refusée (\rg{RG9}) et suppression/clôture conditionnelle (\rg{RG14}) ;
+    \item \textbf{examen des candidatures} : consultation des profils et CV autorisés, planification d'entretiens futurs, acceptation bornée par le nombre de places et refus motivé ;
+    \item \textbf{conventions, suivi et évaluation} : complétion des informations de convention, demande d'avenant sur convention signée (\rg{RG29}), commentaires sur les rapports et évaluation finale du tuteur entreprise (4 critères notés sur 20).
+\end{itemize}
+
+Les figures~\ref{fig:shot-company-light} et~\ref{fig:shot-company-dark} présentent deux captures réelles de l'espace Entreprise (compte OCP) illustrant la dernière identité visuelle Indigo (\code{\#6366F1}) en modes clair et sombre.
+
+\begin{figure}[H]
+    \centering
+    \setlength{\fboxsep}{0pt}
+    \setlength{\fboxrule}{0.6pt}
+    \fcolorbox{stageBorder}{stageWhite}{\includegraphics[width=0.95\textwidth]{images/screenshots/entreprise_offres_light.png}}
+    \caption{Espace Entreprise — Gestion des offres (mode clair, barre de statuts pleine largeur à soulignement Indigo)}
+    \label{fig:shot-company-light}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \setlength{\fboxsep}{0pt}
+    \setlength{\fboxrule}{0.6pt}
+    \fcolorbox{stageBorder}{stageWhite}{\includegraphics[width=0.95\textwidth]{images/screenshots/entreprise_offres_dark.png}}
+    \caption{Espace Entreprise — Gestion des offres (mode sombre, accent Indigo \code{\#6366F1} et indicateur de notifications non lues)}
+    \label{fig:shot-company-dark}
+\end{figure}
+
+\section{Espace enseignant}
+L'espace enseignant (\code{teacher.tsx}) offre une vue dédiée à l'encadrement et aux jurys :
+\begin{itemize}
+    \item liste des étudiants encadrés (dans la limite paramétrable de 8 par année universitaire, \rg{RG32}) ;
+    \item consultation des rapports d'avancement et du rapport final, avec ajout de commentaires horodatés non supprimables (\rg{RG35}) ;
+    \item participation aux jurys de soutenance PFE, saisie des notes tant que le procès-verbal n'est pas verrouillé et dépôt motivé d'une demande de modification après validation du PV (\rg{RG43}).
+\end{itemize}
+
+\stageScreenshot{enseignant_dashboard.png}{0.92\textwidth}{Tableau de bord de l'espace Enseignant (à capturer avec un compte enseignant)}{fig:shot-teacher}
+
+\section{Espace coordinateur}
+L'espace coordinateur (\code{coordinator.tsx}, \code{CoordinateurController}) constitue le centre de pilotage académique et administratif :
+\begin{itemize}
+    \item \textbf{validations et isolation par filière} : validation/refus motivé des comptes étudiants de sa filière, validation globale des comptes entreprises, validation des offres, conventions et avenants de sa filière, avec journalisation automatique dans \code{HistoriqueValidation} ;
+    \item \textbf{création des comptes enseignants} et affectation des encadrants pédagogiques avec visualisation de la charge d'encadrement ;
+    \item \textbf{planification des soutenances PFE}, validation des procès-verbaux et arbitrage des demandes de modification de note ;
+    \item \textbf{pilotage et gouvernance} : tableau de bord et taux de placement (\rg{RG47}), vue complète des offres (\code{GET /api/offres/toutes}), exports CSV/Excel, journal d'audit, consultation des paramètres \rg{RG46} (pondérations \rg{RG41} verrouillées en lecture seule) et clôture annuelle (\rg{RG48}).
+\end{itemize}
+
+\stageScreenshot{coordinateur_dashboard.png}{0.92\textwidth}{Tableau de bord et validations de l'espace Coordinateur (à capturer avec un compte coordinateur)}{fig:shot-coordinator}
+
+\section{Gestion documentaire et prévisualisation PDF}
+La plateforme assure le stockage, le contrôle et la restitution sécurisée de quatre catégories de documents : CV étudiants, conventions PDF générées (\code{CONV-ANNEE-NNNN}), conventions signées déposées par les étudiants, rapports d'avancement/finaux et pièces jointes de messagerie. La visionneuse PDF intégrée côté frontend détecte de manière normalisée les flux \code{application/pdf} (ou fichiers \code{.pdf}) afin d'afficher directement l'aperçu en ligne avant tout téléchargement.
+
+\section{Système de notifications}
+Le système repose sur l'entité \code{Notification}, le service \code{NotificationService} et le contrôleur \code{NotificationController}. Les événements métier majeurs (validations, refus, entretiens, dépôts de rapports, modification/clôture d'offres, nouveaux messages) génèrent une notification persistée en base.
+
+Côté fiabilité :
+\begin{itemize}
+    \item les tâches planifiées quotidiennes \rg{RG28} (conventions non signées) et \rg{RG33} (retards de rapports) utilisent une \textbf{déduplication quotidienne} (au plus une notification identique par destinataire, titre, message exact et jour calendaire) ;
+    \item côté frontend, l'état de lecture et le compteur de la cloche sont synchronisés en temps réel entre la liste et la barre latérale dès la confirmation backend, avec rafraîchissement automatique périodique.
+\end{itemize}
+
+\section{Messagerie interne sécurisée}
+La messagerie interne constitue l'une des évolutions majeures de la dernière version de StageENSA. Elle permet un échange direct et traçable entre :
+\begin{itemize}
+    \item \textbf{Étudiant $\leftrightarrow$ Enseignant encadrant} (via \code{Convention.encadrant}) ;
+    \item \textbf{Étudiant $\leftrightarrow$ Entreprise associée} (via \code{Convention} ou \code{Candidature}) ;
+    \item \textbf{Étudiant $\leftrightarrow$ Coordinateur} de la même filière (\code{Filiere}).
+\end{itemize}
+
+\begin{stagebox}{Règles d'autorisation relationnelle (\code{MessageService.resolveAuthorizedContacts})}
+Aucun utilisateur ne peut initier une conversation arbitraire. À chaque requête (liste des conversations, historique, envoi, marquage comme lu ou téléchargement de pièce jointe), le backend recalcule les correspondants autorisés à partir des relations académiques persistées en base et rejette tout accès non autorisé par une exception \code{AccessDeniedException} (HTTP 403).
+\end{stagebox}
+
+\subsection{Points techniques clés}
+\begin{itemize}
+    \item \textbf{Backend} : \code{Message.java}, \code{MessageRepository.java}, \code{MessageService.java} et \code{MessageController.java} (\code{/api/messages/*}). Le contenu est plafonné à 4\,000 caractères et ne peut pas être vide sans pièce jointe.
+    \item \textbf{Pièces jointes sécurisées} : envoi en \code{multipart/form-data}, validation de la taille (10 Mo max.) et de l'extension autorisée via \code{FileStorageService.storeMessageAttachment}, stockage sous \code{uploads/messages/} et nettoyage automatique du fichier temporaire en cas d'échec transactionnel.
+    \item \textbf{Notifications} : chaque message envoyé déclenche une notification in-app au destinataire comportant le nom de l'expéditeur et un aperçu du contenu (ou le nom de la pièce jointe).
+    \item \textbf{Frontend} : contexte global \code{MessageProvider} (\code{frontend/src/app/messages.tsx}) synchronisant le badge de messages non lus dans la barre latérale, et page dédiée \code{/messages} (\code{frontend/src/pages/messages.tsx}) avec recherche de conversations, historique, bulles différenciées, pièces jointes, horodatage et support RTL complet.
+\end{itemize}
+
+\stageScreenshot{messagerie_interne.png}{0.92\textwidth}{Interface de messagerie interne sécurisée avec conversations, pièces jointes et suivi de lecture (à capturer)}{fig:shot-messages}
+
+\section{Gestion des soutenances et jurys}
+Le module \code{SoutenanceService} / \code{SoutenanceController} implémente les règles \rg{RG37} à \rg{RG43} : planification réservée aux PFE après dépôt du rapport final, jury composé de trois enseignants distincts incluant l'encadrant, vérification des conflits de salle et d'enseignant sur un créneau de 45 minutes, calcul pondéré automatique (60\,\% jury + 40\,\% tuteur), mention automatique, verrouillage des notes à la validation du procès-verbal et circuit de demande motivée de modification (\code{DemandeModificationNote}).
+
+\section{Internationalisation et personnalisation de l'interface}
+L'interface est entièrement traduite en \textbf{français}, \textbf{anglais} et \textbf{arabe} (voir figures~\ref{fig:shot-company-light} et~\ref{fig:shot-company-dark} pour les modes clair/sombre et les contrôles \code{FR / EN / AR} en haut à droite). Le basculement en arabe active instantanément le sens de lecture \code{RTL}, inverse la barre latérale et les alignements, et charge la typographie \emph{Cairo}. Les préférences de langue et de thème sont conservées localement d'une session à l'autre.
+
+\section{Conclusion du chapitre}
+L'ensemble des modules fonctionnels et transverses de StageENSA est implémenté de manière cohérente entre le backend Spring Boot et le frontend React/TypeScript, en garantissant la sécurité des accès et l'ergonomie sur l'ensemble des profils. Le chapitre suivant détaille la démarche de validation et les vérifications effectivement réalisées.

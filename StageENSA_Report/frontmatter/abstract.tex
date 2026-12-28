@@ -1,0 +1,16 @@
+\begin{otherlanguage}{english}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\thispagestyle{plain}
+
+Managing introductory internships, summer internships, and final-year engineering projects (PFE) is a core pillar of engineering education at the National School of Applied Sciences of Khouribga (ENSA Khouribga). However, relying on fragmented emails, spreadsheets, and paper documents leads to validation delays, limited visibility into academic supervision, and scheduling conflicts during defense organization.
+
+This report presents the design and implementation of \textbf{StageENSA}, a comprehensive and secure web platform that centralizes the entire internship lifecycle. Built around four human roles (\textbf{Student}, \textbf{Company}, \textbf{Teacher}, and \textbf{Coordinator}) and an automated technical actor (\textbf{System}), the platform enforces \textbf{48 business rules (RG1 to RG48)} covering account validation, internship offers and applications, numbered agreements and amendments, periodic progress report monitoring, conflict-free defense scheduling, weighted grading, audit logging, and academic-year archiving.
+
+Technically, StageENSA follows a layered architecture combining a \textbf{Spring Boot 3.2.5 / Java} backend (Spring Security, JWT stored in \code{HttpOnly} cookies, BCrypt, Spring Data JPA, OpenPDF, Apache POI), a modern \textbf{React 18 / TypeScript / Vite / Mantine 7} frontend, and a single \textbf{MySQL 8.0} relational database (\code{stage\_ensa}). The latest version further introduces a \textbf{secure internal messaging system} with relationship-based authorization and file attachments, inline PDF preview, \textbf{multilingual support} (French, English, and Arabic with automatic RTL mirroring), and harmonized light/dark themes.
+
+\vspace{0.8cm}
+\noindent\textbf{\color{stageIndigoDark} Keywords:} Internship management, Final-year project (PFE), JEE, Spring Boot, React, TypeScript, MySQL, JWT, UML, Internal messaging, Internationalization (i18n/RTL), ENSA Khouribga.
+\end{otherlanguage}
+
+\clearpage

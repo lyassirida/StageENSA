@@ -1,0 +1,78 @@
+% =============================================================================
+% Paramètres globaux, palette de couleurs et métadonnées PDF
+% =============================================================================
+
+% Palette officielle du rapport StageENSA
+\definecolor{stageWhite}{HTML}{FFFFFF}
+\definecolor{stageDark}{HTML}{111827}
+\definecolor{stageIndigo}{HTML}{6366F1}
+\definecolor{stageIndigoDark}{HTML}{4F46E5}
+\definecolor{stageIndigoSoft}{HTML}{EEF2FF}
+\definecolor{stageSlate}{HTML}{64748B}
+\definecolor{stageBorder}{HTML}{E2E8F0}
+\definecolor{stageBgLight}{HTML}{F8FAFC}
+\definecolor{stageCodeBg}{HTML}{F1F5F9}
+\definecolor{stageSuccess}{HTML}{059669}
+\definecolor{stageWarning}{HTML}{D97706}
+
+% Couleur de texte principale et interligne
+\color{stageDark}
+\onehalfspacing
+
+% Hyperref configuration
+\hypersetup{
+    colorlinks=true,
+    linkcolor=stageDark,
+    citecolor=stageIndigoDark,
+    urlcolor=stageIndigoDark,
+    filecolor=stageIndigoDark,
+    pdftitle={StageENSA — Plateforme Web de Gestion des Stages et des PFE},
+    pdfauthor={Rida Lyassi, Amine Hachami},
+    pdfsubject={Rapport de Projet JEE — ENSA Khouribga (Filière IID)},
+    pdfkeywords={StageENSA, JEE, Spring Boot, React, TypeScript, MySQL, JWT, UML, ENSA Khouribga, IID},
+    bookmarksnumbered=true,
+    pdfstartview={FitH}
+}
+
+% Légendes figures et tableaux
+\captionsetup{
+    font=small,
+    labelfont={bf,color=stageIndigoDark},
+    textfont={color=stageDark},
+    skip=8pt
+}
+
+% Listes
+\setlist[itemize]{itemsep=3pt,topsep=4pt,label={\color{stageIndigo}\textbullet}}
+\setlist[enumerate]{itemsep=3pt,topsep=4pt}
+
+% Listings (extraits de configuration et code)
+\lstdefinestyle{stagecode}{
+    backgroundcolor=\color{stageCodeBg},
+    basicstyle=\ttfamily\footnotesize\color{stageDark},
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    commentstyle=\color{stageSlate}\itshape,
+    keywordstyle=\color{stageIndigoDark}\bfseries,
+    stringstyle=\color{stageSuccess},
+    frame=single,
+    rulecolor=\color{stageBorder},
+    numbers=left,
+    numbersep=8pt,
+    numberstyle=\tiny\color{stageSlate},
+    showstringspaces=false,
+    tabsize=2,
+    xleftmargin=12pt,
+    framexleftmargin=12pt
+}
+\lstset{style=stagecode}
+
+% Profondeur de la table des matières et numérotation
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+% Colonnes tabularx utiles
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}

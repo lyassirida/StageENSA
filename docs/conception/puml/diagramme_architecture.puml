@@ -5,8 +5,8 @@ skinparam dpi 180
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam roundCorner 8
-skinparam nodesep 22
-skinparam ranksep 50
+skinparam nodesep 30
+skinparam ranksep 52
 skinparam defaultFontName "SansSerif"
 skinparam defaultFontSize 12
 skinparam PackageBorderColor #94A3B8
@@ -20,22 +20,21 @@ skinparam ArrowColor #334155
 title StageENSA — Architecture logicielle en couches
 
 package "Couche Présentation" {
-  [Interface Web\n(Étudiant, Entreprise,\nEnseignant, Coordinateur)] as UI
+  [Interface Web multilingue\n(FR / EN / AR RTL · Clair / Sombre)\nÉtudiant, Entreprise,\nEnseignant, Coordinateur] as UI
 }
 
 package "Couche Application" {
   [Contrôle d'accès &\nAuthentification] as SEC
   [Contrôleurs d'API\n& Objets de transfert (DTO)] as CTRL
-  [Services métier\n(règles de gestion RG1–RG48)] as SVC
+  [Services métier\n(RG1–RG48 & messagerie interne)] as SVC
   [Planificateur automatique\n(alertes, clôtures, expirations)] as SCHED
   [Génération documentaire\n(PDF, exports tabulaires)] as DOC
   [Couche d'accès aux données] as DAO
 }
 
 package "Couche Persistance" {
-  database "Base de données\napplicative" as DB
-  database "Base de données\nde tests isolée" as DB_TEST
-  folder "Stockage sécurisé\ndes documents PDF" as FS
+  database "Base de données\napplicative (stage_ensa)" as DB
+  folder "Stockage sécurisé des fichiers\n(PDF et pièces jointes)" as FS
 }
 
 UI --> SEC : Requêtes authentifiées
@@ -45,6 +44,6 @@ SVC --> DAO
 SCHED --> SVC
 SVC --> DOC
 DOC --> FS
+SVC --> FS : Dépôts & pièces jointes
 DAO --> DB
-DAO ..> DB_TEST : Exécution des tests
 @enduml

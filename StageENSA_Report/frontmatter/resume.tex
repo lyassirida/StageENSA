@@ -1,0 +1,14 @@
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\thispagestyle{plain}
+
+La gestion des stages d'initiation, des stages d'été et des projets de fin d'études (PFE) constitue un pilier essentiel de la formation d'ingénieur à l'École Nationale des Sciences Appliquées de Khouribga (ENSA Khouribga). Toutefois, la dispersion des échanges entre courriels, tableurs et supports papier entraîne des retards de validation, un manque de visibilité sur l'encadrement pédagogique et des risques d'erreurs lors de la planification des soutenances.
+
+Le présent rapport détaille la conception et la réalisation de \textbf{StageENSA}, une plateforme web complète et sécurisée dédiée au pilotage de l'intégralité du cycle de vie des stages. L'application s'articule autour de quatre rôles principaux (\textbf{Étudiant}, \textbf{Entreprise}, \textbf{Enseignant} et \textbf{Coordinateur}) complétés par un acteur technique (\textbf{Système}) chargé des traitements automatisés. Elle implémente de façon rigoureuse \textbf{48 règles de gestion (RG1 à RG48)} couvrant la validation des comptes, la gestion des offres et des candidatures, les conventions numérotées et leurs avenants, le suivi périodique des rapports, les soutenances sans conflit horaire, la notation pondérée, la traçabilité des décisions et l'archivage par année universitaire.
+
+Sur le plan technique, StageENSA repose sur une architecture en couches associant un backend \textbf{Spring Boot 3.2.5 / Java} (Spring Security, JWT en cookie \code{HttpOnly}, BCrypt, Spring Data JPA, OpenPDF, Apache POI), un frontend moderne \textbf{React 18 / TypeScript / Vite / Mantine 7} et une base de données relationnelle unique \textbf{MySQL 8.0} (\code{stage\_ensa}). La dernière version intègre en outre une \textbf{messagerie interne sécurisée} avec pièces jointes et contrôle d'accès relationnel strict, une prévisualisation PDF intégrée, une \textbf{interface multilingue} (français, anglais, arabe avec support RTL automatique) ainsi que les thèmes clair et sombre.
+
+\vspace{0.8cm}
+\noindent\textbf{\color{stageIndigoDark} Mots-clés :} Gestion des stages, Projets de fin d'études (PFE), JEE, Spring Boot, React, TypeScript, MySQL, JWT, UML, Messagerie interne, Internationalisation (i18n/RTL), ENSA Khouribga.
+
+\clearpage

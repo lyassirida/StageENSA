@@ -48,6 +48,7 @@ rectangle "StageENSA" {
   usecase "Suivre ses candidatures" as E_SUIV
   usecase "Retirer une candidature" as E_RET
   usecase "Confirmer une candidature acceptée" as E_CONF
+  usecase "Échanger des messages internes" as E_MSG
 
   usecase "Organiser des entretiens" as C_ENT
   usecase "Traiter une candidature" as C_TR
@@ -62,6 +63,7 @@ rectangle "StageENSA" {
   usecase "Supprimer ou clôturer\nune offre (RG14)" as C_SUP
   usecase "Consulter les candidatures reçues" as C_CR
   usecase "Consulter les profils des candidats" as C_PC
+  usecase "Échanger des messages internes " as C_MSG
 
   usecase "Gérer son profil  " as T_PROF
   usecase "Consulter les étudiants affectés" as T_ETU
@@ -70,6 +72,7 @@ rectangle "StageENSA" {
   usecase "Participer aux jurys de soutenance" as T_JUR
   usecase "Saisir les notes des soutenances" as T_NOTE
   usecase "Demander la modification\nd'une note" as T_MODNOTE
+  usecase "Échanger des messages internes  " as T_MSG
 
   usecase "Gérer son profil   " as A_PROF
   usecase "Affecter les encadrants\npédagogiques aux étudiants" as A_ENC
@@ -82,6 +85,7 @@ rectangle "StageENSA" {
   usecase "Consulter le journal des actions" as A_LOG
   usecase "Créer des comptes enseignants" as A_ENS
   usecase "Valider ou refuser une demande" as A_VAL
+  usecase "Échanger des messages internes   " as A_MSG
 
   ' === Colonne 2 : Spécialisations / extensions ===
   usecase "Déposer les rapports d'avancement" as E_RAP_AV
@@ -103,6 +107,7 @@ rectangle "StageENSA" {
   usecase "S'authentifier" as AUTH
   usecase "Notifier les étudiants concernés\nlorsqu'une offre est modifiée" as N_MOD
   usecase "Notifier les étudiants concernés\nlorsqu'une offre est clôturée" as N_SUP
+  usecase "Notifier le destinataire lors\nd'un nouveau message" as N_MSG
   usecase "Clôturer les offres expirées" as J_OFF
   usecase "Expirer les acceptations\nnon confirmées" as J_EXP
   usecase "Alerter sur les conventions\nnon signées" as J_CONV
@@ -126,6 +131,7 @@ ETU -- E_POST
 ETU -- E_SUIV
 ETU -- E_RET
 ETU -- E_CONF
+ETU -- E_MSG
 
 ENT -- C_ENT
 ENT -- C_TR
@@ -140,6 +146,7 @@ ENT -- C_MOD
 ENT -- C_SUP
 ENT -- C_CR
 ENT -- C_PC
+ENT -- C_MSG
 
 ENS -- T_PROF
 ENS -- T_ETU
@@ -148,6 +155,7 @@ ENS -- T_COM
 ENS -- T_JUR
 ENS -- T_NOTE
 ENS -- T_MODNOTE
+ENS -- T_MSG
 
 COORD -- A_PROF
 COORD -- A_ENC
@@ -160,6 +168,7 @@ COORD -- A_EXP
 COORD -- A_LOG
 COORD -- A_ENS
 COORD -- A_VAL
+COORD -- A_MSG
 
 ' === Généralisations ===
 E_RAP <|-- E_RAP_AV
@@ -182,6 +191,10 @@ C_ACC ..> N_ACC : <<include>>
 C_REF ..> N_REF : <<include>>
 C_MOD ..> N_MOD : <<include>>
 C_SUP ..> N_SUP : <<include>>
+E_MSG ..> N_MSG : <<include>>
+C_MSG ..> N_MSG : <<include>>
+T_MSG ..> N_MSG : <<include>>
+A_MSG ..> N_MSG : <<include>>
 
 ' === Inclusions (authentification) ===
 E_CONV ..> AUTH : <<include>>
@@ -196,6 +209,7 @@ E_POST ..> AUTH : <<include>>
 E_SUIV ..> AUTH : <<include>>
 E_RET ..> AUTH : <<include>>
 E_CONF ..> AUTH : <<include>>
+E_MSG ..> AUTH : <<include>>
 C_ENT ..> AUTH : <<include>>
 C_TR ..> AUTH : <<include>>
 C_CONV ..> AUTH : <<include>>
@@ -208,6 +222,7 @@ C_MOD ..> AUTH : <<include>>
 C_SUP ..> AUTH : <<include>>
 C_CR ..> AUTH : <<include>>
 C_PC ..> AUTH : <<include>>
+C_MSG ..> AUTH : <<include>>
 T_PROF ..> AUTH : <<include>>
 T_ETU ..> AUTH : <<include>>
 T_RAP ..> AUTH : <<include>>
@@ -215,6 +230,7 @@ T_COM ..> AUTH : <<include>>
 T_JUR ..> AUTH : <<include>>
 T_NOTE ..> AUTH : <<include>>
 T_MODNOTE ..> AUTH : <<include>>
+T_MSG ..> AUTH : <<include>>
 A_PROF ..> AUTH : <<include>>
 A_ENC ..> AUTH : <<include>>
 A_JUR ..> AUTH : <<include>>
@@ -226,6 +242,7 @@ A_EXP ..> AUTH : <<include>>
 A_LOG ..> AUTH : <<include>>
 A_ENS ..> AUTH : <<include>>
 A_VAL ..> AUTH : <<include>>
+A_MSG ..> AUTH : <<include>>
 
 ' === Associations acteur secondaire (Système) ===
 N_AV -- SYS
@@ -234,6 +251,7 @@ N_ACC -- SYS
 N_REF -- SYS
 N_MOD -- SYS
 N_SUP -- SYS
+N_MSG -- SYS
 J_OFF -- SYS
 J_EXP -- SYS
 J_CONV -- SYS

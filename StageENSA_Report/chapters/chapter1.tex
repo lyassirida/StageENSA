@@ -1,0 +1,78 @@
+\chapter{Présentation générale du projet}
+
+\section{Introduction}
+Dans le cadre de la formation d'ingénieur à l'École Nationale des Sciences Appliquées de Khouribga (ENSA Khouribga), les stages en entreprise — stages d'initiation, stages d'été et projets de fin d'études (PFE) — constituent une étape déterminante d'insertion professionnelle et de mise en pratique des compétences acquises. Le présent chapitre situe le contexte institutionnel et pédagogique du projet \textbf{StageENSA}, expose la problématique retenue, formalise les objectifs généraux et spécifiques, délimite le périmètre fonctionnel et présente la méthodologie de développement ainsi que l'organisation globale du rapport.
+
+\section{Contexte général et cadre institutionnel}
+
+\subsection{Présentation de l'ENSA Khouribga}
+L'\textbf{École Nationale des Sciences Appliquées de Khouribga (ENSA Khouribga)} est un établissement public d'enseignement supérieur relevant de l'\textbf{Université Sultan Moulay Slimane (USMS)}. Elle a pour mission principale de former des ingénieurs d'État polyvalents, rigoureux et innovants, capables de répondre aux besoins des secteurs industriels et numériques nationaux et internationaux.
+
+\subsection{Présentation de la filière IID}
+La filière \textbf{Informatique et Ingénierie de Données (IID)} forme des ingénieurs spécialisés dans la conception d'architectures logicielles, le génie logiciel, l'ingénierie des données, l'apprentissage automatique et les systèmes d'information décisionnels. C'est dans le cadre de la \textbf{4\up{ème} année} (2\up{ème} année du cycle ingénieur) et du \textbf{module JEE} que s'inscrit le développement de la plateforme \textbf{StageENSA}.
+
+\subsection{Contexte du projet}
+La gestion administrative et pédagogique des stages implique une coordination permanente entre plusieurs acteurs aux responsabilités distinctes : les étudiants à la recherche d'un stage, les entreprises partenaires proposant des sujets, les enseignants assurant l'encadrement pédagogique et participant aux jurys, et les coordinateurs de filière garants du respect des règles académiques. Traditionnellement dispersée entre courriels, tableurs bureautiques et documents papier, cette chaîne de processus devient rapidement difficile à auditer lorsque le nombre d'étudiants et de conventions augmente.
+
+\section{Problématique}
+Comment concevoir et développer une plateforme web unifiée, sécurisée, multilingue et traçable permettant de piloter l'intégralité du cycle de vie des stages et des PFE à l'ENSA Khouribga, tout en garantissant :
+\begin{itemize}
+    \item le respect strict des règles de gestion académiques et administratives (\rg{RG1} à \rg{RG48}) ;
+    \item l'isolation rigoureuse des données par rôle et par filière (\rg{RG6}) ;
+    \item la fiabilité des échanges documentaires (conventions PDF numérotées, conventions signées, rapports, pièces jointes) ;
+    \item la fluidité de la communication directe et autorisée entre les parties prenantes ;
+    \item l'archivage immuable des données à la clôture d'une année universitaire (\rg{RG48}) ?
+\end{itemize}
+
+\section{Objectifs du projet}
+
+\subsection{Objectif général}
+L'objectif général de \textbf{StageENSA} est de fournir une application web monopage (SPA) moderne adossée à une API REST sécurisée, capable de centraliser, d'automatiser et de tracer l'ensemble du processus de gestion des stages, depuis la publication d'une offre jusqu'à la validation du procès-verbal de soutenance.
+
+\subsection{Objectifs spécifiques}
+De manière plus précise, la plateforme vise à :
+\begin{enumerate}
+    \item \textbf{Sécuriser l'accès et les comptes} : authentification sans état par JWT en cookie \code{HttpOnly}, hachage BCrypt, contrôle d'accès basé sur les rôles (\role{RBAC}) et validation préalable des comptes étudiants (par le coordinateur de filière) et entreprises (validation globale).
+    \item \textbf{Structurer les offres et les candidatures} : cycle de vie contrôlé des offres, filtrage multicritère, plafonnement des candidatures actives, planification d'entretiens, confirmation sous 7 jours et expiration automatique.
+    \item \textbf{Fiabiliser les conventions et avenants} : génération automatique de la convention PDF numérotée (\code{CONV-ANNEE-NNNN}), dépôt de la version signée et gestion des modifications ultérieures exclusivement par avenant (\rg{RG29}).
+    \item \textbf{Assurer le suivi pédagogique et les soutenances PFE} : affectation d'encadrants pédagogiques (plafond paramétrable), dépôt de rapports périodiques et finaux, commentaires horodatés non supprimables, détection des conflits de salle et de jury sur créneaux de 45 minutes, calcul automatique de la note finale (60\,\% jury + 40\,\% tuteur pour un PFE) et verrouillage post-PV avec procédure motivée de modification (\rg{RG43}).
+    \item \textbf{Fluidifier la collaboration interne} : système de notifications in-app synchronisées avec déduplication quotidienne des alertes automatisées (\rg{RG28}, \rg{RG33}) et \textbf{messagerie interne sécurisée} fondée sur les relations académiques réelles, avec pièces jointes contrôlées.
+    \item \textbf{Offrir une expérience utilisateur soignée et accessible} : interface responsive, thèmes clair et sombre, identité visuelle cohérente aux accents Indigo (\code{\#6366F1}) et internationalisation complète en français, anglais et arabe avec bascule automatique LTR/RTL.
+\end{enumerate}
+
+\section{Solution proposée et périmètre}
+\textbf{StageENSA} s'appuie sur une architecture trois tiers modulaire :
+\begin{itemize}
+    \item une couche de présentation développée avec \textbf{React 18}, \textbf{TypeScript}, \textbf{Vite} et \textbf{Mantine 7} ;
+    \item une couche application backend construite avec \textbf{Spring Boot 3.2.5} (Java), exposant une API REST sécurisée par \textbf{Spring Security} et \textbf{JWT}, et gérant la génération PDF (\textbf{OpenPDF}) et les exports tableurs (\textbf{Apache POI}) ;
+    \item une couche de persistance unique reposant sur \textbf{MySQL 8.0} (\code{stage\_ensa}) et un stockage local sécurisé pour les fichiers téléversés (\code{./uploads/}).
+\end{itemize}
+
+\begin{notebox}{Périmètre et limites explicites de la version actuelle}
+L'envoi effectif d'e-mails SMTP (\rg{RG44}) est prévu dans le code via \code{JavaMailSender} mais \textbf{désactivé par défaut} dans la configuration actuelle (\code{app.mail.enabled=false}) ; les notifications fonctionnent pleinement en mode in-app. De plus, la plateforme ne crée pas de compte séparé pour les tuteurs entreprise : leurs évaluations et informations sont gérées via le compte de l'entreprise d'accueil.
+\end{notebox}
+
+\section{Méthodologie de développement}
+Le projet a été conduit de manière \textbf{itérative et incrémentale} :
+\begin{enumerate}
+    \item \textbf{Cadrage et spécification} : identification des acteurs, formalisation des 48 règles de gestion et modélisation UML initiale.
+    \item \textbf{Socle backend et sécurité} : mise en place du modèle de données relationnel JPA, de l'authentification JWT/BCrypt, de l'isolation par filière et des services métier fondamentaux.
+    \item \textbf{Développement des modules fonctionnels et du frontend} : construction progressive des espaces Étudiant, Entreprise, Enseignant et Coordinateur, suivie de l'intégration de la validation des comptes étudiants.
+    \item \textbf{Consolidation et évolutions majeures} : fiabilisation des notifications, sécurité du stockage de fichiers, migration vers une base unique \code{stage\_ensa}, refonte visuelle cohérente (thèmes clair/sombre, accent Indigo), internationalisation FR/EN/AR avec support RTL, prévisualisation PDF intégrée et implémentation de la messagerie interne sécurisée.
+    \item \textbf{Validation et documentation} : vérification systématique des compilations backend et frontend, audit de conformité des règles de gestion, mise à jour des diagrammes UML PlantUML/PNG et rédaction du présent rapport.
+\end{enumerate}
+
+\section{Organisation du rapport}
+Ce rapport est structuré en six chapitres complétés par une conclusion générale, une bibliographie et des annexes :
+\begin{itemize}
+    \item Le \textbf{Chapitre 1} introduit le contexte, la problématique, les objectifs et la méthodologie.
+    \item Le \textbf{Chapitre 2} présente l'analyse des besoins, les acteurs, les règles de gestion (\rg{RG1}--\rg{RG48}) et le diagramme global de cas d'utilisation.
+    \item Le \textbf{Chapitre 3} détaille la conception logicielle, l'architecture en couches et l'ensemble des diagrammes UML du système.
+    \item Le \textbf{Chapitre 4} décrit l'environnement technique, les choix technologiques, la sécurité et l'internationalisation.
+    \item Le \textbf{Chapitre 5} expose la réalisation concrète des différents espaces fonctionnels et modules transverses, dont la messagerie interne.
+    \item Le \textbf{Chapitre 6} présente la démarche de tests, les vérifications effectuées, les résultats observables et les limites connues.
+    \item Enfin, la \textbf{Conclusion générale} dresse le bilan du projet et dégage les perspectives d'évolution.
+\end{itemize}
+
+\section{Conclusion du chapitre}
+Ce premier chapitre a permis de poser les fondations du projet StageENSA, en précisant son ancrage à l'ENSA Khouribga au sein de la filière IID ainsi que ses ambitions fonctionnelles et techniques. Le chapitre suivant s'attache à formaliser avec précision les besoins, les acteurs et les règles de gestion qui régissent la plateforme.

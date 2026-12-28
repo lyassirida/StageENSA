@@ -1,0 +1,61 @@
+% =============================================================================
+% StageENSA — Rapport de Projet (Module JEE)
+% École Nationale des Sciences Appliquées de Khouribga
+% Université Sultan Moulay Slimane — Filière IID (4ème année)
+% =============================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+\input{config/packages}
+\input{config/settings}
+\input{config/commands}
+\input{config/formatting}
+
+\begin{document}
+
+% --- Page de garde officielle (hors numérotation) ---
+\input{frontmatter/cover}
+
+% --- Pages préliminaires (numérotation romaine) ---
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\input{frontmatter/dedication}
+\input{frontmatter/acknowledgements}
+\input{frontmatter/resume}
+\input{frontmatter/abstract}
+
+\tableofcontents
+\clearpage
+
+\listoffigures
+\clearpage
+
+\listoftables
+\clearpage
+
+\input{frontmatter/acronyms}
+
+% --- Corps du rapport (numérotation arabe) ---
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/chapter1}
+\input{chapters/chapter2}
+\input{chapters/chapter3}
+\input{chapters/chapter4}
+\input{chapters/chapter5}
+\input{chapters/chapter6}
+\input{chapters/conclusion}
+
+% --- Bibliographie et webographie ---
+\clearpage
+\addcontentsline{toc}{chapter}{Bibliographie et webographie}
+\bibliographystyle{plain}
+\bibliography{bibliography/references}
+
+% --- Annexes ---
+\appendix
+\input{appendices/annexe_a_api}
+\input{appendices/annexe_b_config}
+
+\end{document}

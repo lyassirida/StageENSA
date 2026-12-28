@@ -1,0 +1,81 @@
+\chapter{Tests et validation}
+
+\section{Introduction}
+La phase de validation vise à s'assurer que les choix techniques et les règles métier implémentées fonctionnent sans régression ni anomalie. Conformément à une démarche académique rigoureuse, ce chapitre rapporte \textbf{exclusivement les vérifications et résultats effectivement exécutés et observables} sur la version courante du projet.
+
+\section{Stratégie de vérification}
+La validation de StageENSA s'est appuyée sur trois axes complémentaires :
+\begin{enumerate}
+    \item \textbf{Vérification de compilation et de build} : validation statique du code Java backend via Maven et vérification de typage TypeScript + construction du bundle de production frontend via Vite.
+    \item \textbf{Vérifications fonctionnelles et visuelles en direct} : exécution conjointe du backend sur \code{http://127.0.0.1:8080} (connecté à la base réelle \code{stage\_ensa}) et du frontend sur \code{http://127.0.0.1:5173/}, avec inspection dans le navigateur.
+    \item \textbf{Audit de conformité et de sécurité par revue du code} : contrôle systématique des règles \rg{RG1}--\rg{RG48}, des mécanismes d'autorisation relationnelle de la messagerie, de la sécurité des fichiers et de l'absence de repli silencieux vers des données factices.
+\end{enumerate}
+
+\section{Résultats de compilation et de construction}
+Le tableau~\ref{tab:build-results} résume les résultats des builds effectivement exécutés sur la version la plus récente du projet.
+
+\begin{table}[H]
+\centering
+\caption{Résultats vérifiés des builds backend et frontend}
+\label{tab:build-results}
+\small
+\begin{tabularx}{\textwidth}{@{} L{3.6cm} L{4.2cm} C{2.1cm} Y @{}}
+\toprule
+\textbf{Composant} & \textbf{Commande exécutée} & \textbf{Statut} & \textbf{Observations vérifiées} \\
+\midrule
+Backend Spring Boot & \code{mvn.cmd -o compile} (JDK 21, Maven 3.9.9) & \textbf{Réussi} (code 0) & 90 fichiers sources Java compilés sans erreur (incluant \code{Message}, \code{MessageRepository}, \code{MessageService}, \code{MessageController}). \\
+\addlinespace
+Frontend React / TypeScript & \code{npm.cmd run build} (\code{tsc \&\& vite build}) & \textbf{Réussi} (code 0) & 1\,020 modules transformés sans erreur TypeScript ni Vite ; bundle CSS/JS généré dans \code{frontend/dist/}. \\
+\addlinespace
+Diagrammes UML PlantUML & \code{java -jar plantuml.jar -tpng -charset UTF-8} & \textbf{Réussi} (code 0) & Sources \code{.puml} actualisées rendues en images PNG haute résolution dans \code{docs/conception/images/}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Vérifications fonctionnelles et visuelles réalisées}
+Les scénarios suivants ont été observés en direct sur l'application démarrée avec la base réelle MySQL \code{stage\_ensa} :
+
+\begin{table}[H]
+\centering
+\caption{Vérifications fonctionnelles et visuelles observées sur l'application en cours d'exécution}
+\label{tab:live-checks}
+\small
+\begin{tabularx}{\textwidth}{@{} L{3.6cm} Y C{2.2cm} @{}}
+\toprule
+\textbf{Domaine vérifié} & \textbf{Comportement constaté} & \textbf{Résultat} \\
+\midrule
+Connexion base réelle \code{stage\_ensa} & Démarrage du backend sur le port \code{8080}, chargement des données réelles sans repli \emph{demo} (\code{?demo=1} désactivé par défaut), création automatique de la table \code{messages} par Hibernate. & \textbf{Validé} \\
+\addlinespace
+Espace Entreprise (compte OCP) & Chargement de la page \emph{Offres} avec données réelles (1 offre publiée, 5 postes proposés, 1 candidature reçue), zéro erreur HTTP 4xx/5xx lors de la vérification après redémarrage. & \textbf{Validé} \\
+\addlinespace
+Thème Indigo (\code{\#6366F1}) & Application homogène de la couleur d'accent Indigo sur les boutons primaires, la navigation active, le compteur d'alertes, les liens, les états de focus et le bandeau KPI en modes clair et sombre. & \textbf{Validé} \\
+\addlinespace
+Barre de filtres d'offres & Bascule fonctionnelle entre les onglets pleine largeur (\emph{Publiées}, \emph{En validation}, \emph{Brouillons}, \emph{Refusées}) avec soulignement actif Indigo et points de statut discrets en modes clair et sombre. & \textbf{Validé} \\
+\addlinespace
+Internationalisation \& RTL & Bascule dynamique entre \code{FR}, \code{EN} et \code{AR} ; activation effective de \code{dir="rtl"} et \code{lang="ar"} avec mise en miroir de la barre latérale et des cartes. & \textbf{Validé} \\
+\addlinespace
+Notifications visibles & Affichage du badge de notifications non lues (ex. notification reçue suite à un message interne de Rida Lyassi vers OCP) et mise à jour cohérente de l'activité récente. & \textbf{Validé} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Contrôles de sécurité et d'intégrité par revue de code}
+L'inspection statique du code source confirme la présence effective des garde-fous suivants :
+\begin{itemize}
+    \item \textbf{Messagerie interne} : vérification systématique de la relation métier (étudiant/encadrant, étudiant/entreprise, étudiant/coordinateur de filière) avant lecture, envoi, marquage lu ou téléchargement de pièce jointe ; rejet des auto-messages et des pièces jointes dépassant 10 Mo ou hors liste blanche.
+    \item \textbf{Stockage de fichiers} : normalisation de chemin, blocage des séquences \code{..}, refus des liens symboliques et vérification de la signature binaire \code{\%PDF-} pour les documents PDF.
+    \item \textbf{Protection des mots de passe et secrets} : hachage BCrypt, annotation \code{@JsonIgnore} sur \code{motDePasseHash}, externalisation de \code{DB\_PASS} et \code{JWT\_SECRET} hors du code source.
+\end{itemize}
+
+\section{Limites connues et éléments non exécutés sur la version courante}
+Par souci d'honnêteté scientifique, les points suivants doivent être explicitement mentionnés :
+\begin{notebox}{Points non exécutés ou nécessitant un environnement dédié}
+\begin{itemize}
+    \item \textbf{Tests d'intégration automatisés sur base séparée} : conformément à la politique de base unique (\code{stage\_ensa}) et de protection des données réelles, aucune suite automatisée destructive n'est exécutée contre \code{stage\_ensa}. Aucun pourcentage de couverture de tests n'est donc revendiqué pour la version courante.
+    \item \textbf{Envoi d'e-mails SMTP (\rg{RG44})} : le code d'envoi via \code{JavaMailSender} est présent mais désactivé par défaut (\code{app.mail.enabled=false}) ; seul le canal in-app est actif en environnement local.
+    \item \textbf{Vérification en direct des quatre rôles authentifiés dans cette session} : la session de navigateur active lors de la préparation du rapport était authentifiée sur le compte Entreprise (OCP) ; les captures visuelles des espaces Étudiant, Enseignant et Coordinateur ainsi que de la vue \code{/messages} ouverte restent à insérer manuellement si souhaité.
+\end{itemize}
+\end{notebox}
+
+\section{Conclusion du chapitre}
+Les compilations backend et frontend, la génération des diagrammes UML actualisés et les vérifications fonctionnelles et visuelles en direct confirment la stabilité de la version courante de StageENSA. La conclusion générale synthétise les acquis du projet et propose des perspectives d'évolution réalistes.

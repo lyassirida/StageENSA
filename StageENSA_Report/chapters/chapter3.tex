@@ -1,0 +1,141 @@
+\chapter{Conception et modélisation UML}
+
+\section{Introduction}
+La conception logicielle de \textbf{StageENSA} s'appuie sur la norme \textbf{UML 2.5} \cite{uml-omg} et l'outil de modélisation \textbf{PlantUML} \cite{plantuml-docs}. Tous les diagrammes présentés dans ce chapitre sont générés directement à partir de leurs sources éditables (\code{.puml}) conservées dans le dépôt du projet et reflètent fidèlement l'implémentation courante, incluant la nouvelle entité \code{Message} ainsi que l'architecture à base de données unique \code{stage\_ensa}.
+
+\section{Architecture logicielle en couches}
+La plateforme adopte une architecture logique en trois couches clairement découplées (figure~\ref{fig:architecture}) :
+\begin{itemize}
+    \item \textbf{Couche Présentation} : interface web monopage multilingue (FR/EN/AR avec support RTL automatique, thèmes clair et sombre) dédiée aux quatre profils utilisateurs.
+    \item \textbf{Couche Application} : organisée autour du filtre d'authentification et de contrôle d'accès, des contrôleurs REST avec DTO dédiés, de la couche de services métier (implémentant \rg{RG1}--\rg{RG48} et la messagerie interne), du planificateur automatique, des services de génération documentaire (PDF et exports tabulaires) et de la couche d'accès aux données (Spring Data JPA).
+    \item \textbf{Couche Persistance} : une base de données relationnelle unique \textbf{MySQL} (\code{stage\_ensa}) associée à un répertoire sécurisé de stockage des fichiers (\code{./uploads/}) accueillant aussi bien les documents PDF (CV, conventions, rapports, PV) que les pièces jointes de la messagerie interne.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/architecture/diagramme_architecture.png}
+    \caption{Architecture logicielle en couches de StageENSA (base unique \code{stage\_ensa} et stockage sécurisé)}
+    \label{fig:architecture}
+\end{figure}
+
+\section{Diagramme de classes du domaine}
+Le diagramme de classes global (figure~\ref{fig:classes}) modélise les \textbf{22 entités métier} du domaine. Il repose notamment sur une hiérarchie d'héritage \code{JOINED} à partir de la classe abstraite \code{Compte}, spécialisée en \code{Etudiant}, \code{Entreprise}, \code{Enseignant} et \code{Coordinateur}. Cette approche factorise l'authentification (\code{email}, \code{motDePasseHash}, \code{role}, \code{actif}) tout en conservant des tables normalisées propres à chaque profil.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/uml/diagramme_classes.png}
+    \caption{Diagramme de classes du domaine de StageENSA (incluant l'entité \code{Message})}
+    \label{fig:classes}
+\end{figure}
+
+\subsection{Focus sur la modélisation de la messagerie interne}
+Pour intégrer la messagerie interne sans introduire de comptes artificiels (notamment pour les tuteurs entreprise), l'entité \code{Message} (table \code{messages}) s'appuie directement sur \code{Compte} via deux associations \code{ManyToOne} :
+\begin{itemize}
+    \item \code{expediteur} : compte à l'origine du message (\code{expediteur\_id}, non nul) ;
+    \item \code{destinataire} : compte destinataire du message (\code{destinataire\_id}, non nul).
+\end{itemize}
+Elle stocke le contenu textuel (\code{contenu}), l'indicateur de lecture (\code{lu}), l'horodatage automatique (\code{dateEnvoi}) ainsi que les métadonnées facultatives de pièce jointe (\code{pieceJointePath}, \code{pieceJointeNom}, \code{pieceJointeType}, \code{pieceJointeTaille}). Deux index composites (\code{idx\_messages\_expediteur\_dest} et \code{idx\_messages\_dest\_lu}) optimisent le chargement des conversations et le comptage des messages non lus.
+
+\section{Modèle logique de données (résumé relationnel)}
+La correspondance objet-relationnel assurée par Hibernate/JPA traduit les entités du domaine en tables MySQL normalisées. Le tableau~\ref{tab:tables-db} regroupe les principales tables et leurs clés étrangères essentielles.
+
+\begin{table}[H]
+\centering
+\caption{Principales tables de la base de données MySQL \code{stage\_ensa}}
+\label{tab:tables-db}
+\small
+\begin{tabularx}{\textwidth}{@{} L{4.5cm} Y @{}}
+\toprule
+\textbf{Groupe / Tables} & \textbf{Rôle et relations principales} \\
+\midrule
+\code{comptes}, \code{etudiants}, \code{entreprises}, \code{enseignants}, \code{coordinateurs} & Hiérarchie d'héritage \code{JOINED} partageant l'identifiant et l'email unique ; rattachement des étudiants et coordinateurs à \code{filieres} et des étudiants à \code{annees\_universitaires}. \\
+\addlinespace
+\code{offres\_stage}, \code{offre\_filieres}, \code{candidatures}, \code{entretiens} & Gestion des offres multi-filières, des candidatures uniques par couple (étudiant, offre) et des entretiens planifiés (relation 0..1). \\
+\addlinespace
+\code{conventions}, \code{avenants}, \code{rapports\_avancement}, \code{commentaires\_rapport} & Suivi contractuel (convention 1--1 issue d'une candidature confirmée, lien vers encadrant), avenants de modification, dépôts périodiques/finaux et commentaires horodatés. \\
+\addlinespace
+\code{evaluations\_tuteur}, \code{soutenances}, \code{jury\_membres}, \code{salles}, \code{demandes\_modification\_note} & Évaluation de fin de stage, planification PFE avec 3 membres de jury et contrôle de salle, et workflow motivé de révision de note après verrouillage. \\
+\addlinespace
+\code{notifications}, \code{messages} & Notifications in-app liées au destinataire (\code{Compte}) et messages internes bilatéraux indexés par expéditeur, destinataire et statut de lecture. \\
+\addlinespace
+\code{historique\_validations}, \code{parametres\_config} & Traçabilité complète des décisions (\rg{RG45}) et paramètres numériques administrables dynamiquement (\rg{RG46}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Diagrammes de séquence des processus clés}
+
+\subsection{Inscription et validation d'un compte étudiant}
+La figure~\ref{fig:seq-auth} illustre la sécurisation complète de l'inscription étudiante : la création du compte place l'étudiant en attente, bloque toute connexion et tout accès protégé tant que le coordinateur de sa filière n'a pas approuvé son compte, et journalise la décision finale (refus motivé ou validation).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/uml/diagramme_sequence_authentification.png}
+    \caption{Diagramme de séquence : inscription et validation d'un compte étudiant}
+    \label{fig:seq-auth}
+\end{figure}
+
+\subsection{Cycle de la convention, signature et avenant}
+La figure~\ref{fig:seq-conv} décrit l'enchaînement depuis la complétion de la convention par l'entreprise jusqu'à la génération du PDF numéroté, le dépôt de la version signée par l'étudiant et la création d'un avenant pour toute modification ultérieure (\rg{RG29}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{images/uml/diagramme_sequence_convention_avenant.png}
+    \caption{Diagramme de séquence : convention, signature et gestion des avenants}
+    \label{fig:seq-conv}
+\end{figure}
+
+\subsection{Soutenance PFE, notation et modification post-PV}
+La figure~\ref{fig:seq-sout} détaille la planification sans conflit (créneau de 45 minutes), la saisie des notes par le jury, la validation du procès-verbal entraînant le verrouillage des notes, le calcul pondéré (\rg{RG41}) et la procédure motivée de modification (\rg{RG43}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{images/uml/diagramme_sequence_soutenance_rg43.png}
+    \caption{Diagramme de séquence : soutenance PFE, notation pondérée et modification post-PV}
+    \label{fig:seq-sout}
+\end{figure}
+
+\section{Diagramme d'activité et diagrammes d'états-transitions}
+
+\subsection{Activité : validation d'un compte étudiant}
+La figure~\ref{fig:act-etu} met en évidence les points de décision métier (unicité de l'email et du numéro étudiant, année active non clôturée, isolation par filière et caractère obligatoire du motif de refus).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth,height=0.72\textheight,keepaspectratio]{images/uml/diagramme_activite_validation_etudiant.png}
+    \caption{Diagramme d'activité : parcours décisionnel de validation d'un compte étudiant}
+    \label{fig:act-etu}
+\end{figure}
+
+\subsection{Cycle de vie d'une offre et validation d'un compte étudiant}
+Les figures~\ref{fig:etat-offre} et~\ref{fig:etat-etu} synthétisent respectivement la machine à états d'une offre de stage (\code{BROUILLON}, \code{EN\_ATTENTE}, \code{PUBLIEE}, \code{REFUSEE}, \code{CLOTUREE}) et l'état de validation d'un compte étudiant, volontairement distinct de son drapeau administratif d'activation (\code{actif}).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/uml/diagramme_etats_offre.png}
+        \caption{Cycle de vie d'une offre (\rg{RG9})}
+        \label{fig:etat-offre}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.47\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/uml/diagramme_etats_compte_etudiant.png}
+        \caption{Validation d'un compte étudiant (\rg{RG4})}
+        \label{fig:etat-etu}
+    \end{subfigure}
+    \caption{Diagrammes d'états-transitions principaux de StageENSA}
+    \label{fig:etats-combines}
+\end{figure}
+
+\section{Justification des choix de conception}
+Trois choix structurels assurent la robustesse et l'évolutivité du système :
+\begin{enumerate}
+    \item \textbf{Héritage \code{JOINED} sur \code{Compte}} : garantit l'unicité globale de l'email et un mécanisme d'authentification unifié tout en évitant les colonnes nulles inutiles pour les attributs spécifiques à chaque rôle.
+    \item \textbf{Autorisation relationnelle côté service} : que ce soit pour l'isolation par filière (\rg{RG6}) ou pour la messagerie interne (\code{MessageService.resolveAuthorizedContacts}), les permissions sont toujours vérifiées à partir des relations métier persistées (conventions, candidatures, filière) et jamais uniquement côté client.
+    \item \textbf{Paramétrage dynamique (\code{ParametreConfig}) et audit (\code{HistoriqueValidation})} : les seuils réglementaires peuvent évoluer sans recompiler le code, et toute décision critique laisse une trace horodatée et attribuée.
+\end{enumerate}
+
+\section{Conclusion du chapitre}
+Les modèles présentés dans ce chapitre traduisent fidèlement le comportement et la structure du système réel. Le chapitre suivant décrit la pile technique, l'infrastructure logicielle et les mécanismes de sécurité retenus pour concrétiser cette conception.

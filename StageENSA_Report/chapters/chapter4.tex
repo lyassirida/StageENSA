@@ -1,0 +1,86 @@
+\chapter{Environnement technique et architecture}
+
+\section{Introduction}
+Le choix d'une pile technologique adaptée conditionne la sécurité, la maintenabilité, les performances et l'ergonomie d'une application web d'entreprise. Ce chapitre présente les technologies réellement déployées dans \textbf{StageENSA}, tant côté backend que côté frontend, ainsi que la couche de persistance, les mécanismes de sécurité et l'architecture d'internationalisation.
+
+\section{Architecture Backend (Java \& Spring Boot)}
+Le serveur applicatif est bâti autour de \textbf{Spring Boot 3.2.5} \cite{spring-boot-docs} et \textbf{Java} (compatibilité Java 17 dans \code{pom.xml}, compilation et exécution vérifiées sous JDK 21) \cite{java-docs}. L'application compte \textbf{90 fichiers sources Java principaux} répartis en paquetages fonctionnels (\code{config}, \code{controller}, \code{exception}, \code{model}, \code{model.enums}, \code{repository}, \code{security}, \code{service}).
+
+\begin{table}[H]
+\centering
+\caption{Principales technologies et bibliothèques du backend (extraites de \code{pom.xml})}
+\label{tab:stack-backend}
+\small
+\begin{tabularx}{\textwidth}{@{} L{4.6cm} L{2.2cm} Y @{}}
+\toprule
+\textbf{Technologie / Dépendance} & \textbf{Version} & \textbf{Rôle dans StageENSA} \\
+\midrule
+Spring Boot (Web, Validation, Mail) & 3.2.5 & Exposition de l'API REST, validation déclarative Bean Validation, intégration SMTP optionnelle (\code{app.mail.enabled}). \\
+Spring Data JPA / Hibernate & 3.2.5 (parent) & Persistance ORM, requêtes JPQL personnalisées, gestion des transactions et héritage \code{JOINED}. \\
+Spring Security & 3.2.5 (parent) & Authentification sans état (\code{STATELESS}), hachage BCrypt, contrôle d'accès \code{@PreAuthorize} et configuration CORS. \\
+\code{jjwt} (API, Impl, Jackson) & 0.12.5 & Génération, signature et vérification des jetons JWT \cite{jwt-rfc}. \\
+MySQL Connector/J & Gérée (parent) & Pilote JDBC de connexion exclusive à la base MySQL 8.0 \code{stage\_ensa} \cite{mysql-docs}. \\
+OpenPDF (\code{librepdf}) & 1.3.39 & Génération dynamique des conventions numérotées et des procès-verbaux PDF \cite{openpdf-docs}. \\
+Apache POI (\code{poi-ooxml}) & 5.2.5 & Génération des exports tableurs au format Excel (\code{.xlsx}) \cite{apache-poi-docs}. \\
+Springdoc OpenAPI UI & 2.5.0 & Documentation interactive de l'API REST accessible sur \code{/swagger-ui.html}. \\
+Lombok & Gérée (parent) & Réduction du code répétitif (constructeurs, accesseurs, builders). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Architecture Frontend (React, TypeScript \& Vite)}
+L'interface utilisateur est une application monopage (SPA) développée avec \textbf{React 18} \cite{react-docs}, \textbf{TypeScript 5.9} \cite{typescript-docs} et \textbf{Vite 5.4} \cite{vite-docs}. La refonte graphique s'appuie sur la bibliothèque de composants \textbf{Mantine 7.17} \cite{mantine-docs}, associée à une palette épurée blanc/graphite et un accent principal unique \textbf{Indigo (\code{\#6366F1})}.
+
+\begin{table}[H]
+\centering
+\caption{Principales technologies et bibliothèques du frontend (extraites de \code{package.json})}
+\label{tab:stack-frontend}
+\small
+\begin{tabularx}{\textwidth}{@{} L{4.6cm} L{2.2cm} Y @{}}
+\toprule
+\textbf{Dépendance} & \textbf{Version} & \textbf{Rôle dans StageENSA} \\
+\midrule
+React \& React DOM & 18.3.1 & Construction modulaire des interfaces par composants réactifs. \\
+TypeScript & 5.9.3 & Typage statique fort garantissant la fiabilité des échanges avec l'API. \\
+Vite & 5.4.21 & Serveur de développement rapide (HMR) et bundling de production optimisé. \\
+Mantine (\code{core}, \code{dates}, \code{form}, \code{hooks}, \code{modals}, \code{notifications}) & 7.17.8 & Composants accessibles, formulaires, fenêtres modales, gestion native des thèmes clair/sombre. \\
+React Router DOM & 6.30.6 & Routage client multi-rôles et protection des routes authentifiées. \\
+\code{i18next} \& \code{react-i18next} & 27.2 / 18.0 & Internationalisation complète (FR, EN, AR) et changement de langue à chaud \cite{i18next-docs}. \\
+\code{@tabler/icons-react} & 3.61.0 & Jeu d'icônes vectorielles cohérent sur l'ensemble de l'application. \\
+Day.js & 1.11.23 & Formatage des dates synchronisé avec la langue active (\code{fr}, \code{en}, \code{ar}). \\
+Polices variables (\code{@fontsource-variable}) & — & Typographie embarquée (\emph{Manrope}, \emph{Geist}, \emph{Fraunces}, \emph{Sora}) complétée par \emph{Cairo} pour l'arabe. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Base de données et persistance}
+La plateforme utilise exclusivement une \textbf{base de données relationnelle unique MySQL 8.0} nommée \code{stage\_ensa}. Les paramètres de connexion (\code{DB\_URL}, \code{DB\_USER}, \code{DB\_PASS}) et le secret JWT (\code{JWT\_SECRET}) sont strictement externalisés via variables d'environnement et fichier \code{.env} non versionné.
+
+L'évolution du schéma est assurée par Hibernate (\code{spring.jpa.hibernate.ddl-auto=update}), ce qui a permis l'ajout non destructif de la table \code{messages} et de ses index sans altérer les données existantes. L'application ne repose sur aucun repli silencieux vers des données fictives (\emph{mock}) : le mode démonstration frontend est strictement opt-in (\code{?demo=1}).
+
+\section{Sécurité applicative}
+La stratégie de sécurité combine plusieurs lignes de défense complémentaires :
+\begin{itemize}
+    \item \textbf{Authentification JWT en cookie \code{HttpOnly}} : lors de la connexion (\code{POST /api/auth/login}), le jeton signé est transmis dans un cookie \code{STAGEENSA\_TOKEN} marqué \code{HttpOnly}, \code{SameSite=Lax} et d'une durée de vie de 24 heures (86\,400\,s), limitant l'exposition aux attaques XSS.
+    \item \textbf{Hachage BCrypt} : les mots de passe ne sont jamais stockés en clair ni exposés dans les réponses JSON (\code{@JsonIgnore} sur \code{motDePasseHash}).
+    \item \textbf{Politique sans état et CORS} : \code{SessionCreationPolicy.STATELESS}, filtrage \code{JwtAuthenticationFilter} avant \code{UsernamePasswordAuthenticationFilter}, et origines locales explicitement autorisées avec \code{allowCredentials=true}.
+    \item \textbf{Contrôle d'accès fin (\rg{RG6})} : vérification systématique du rôle et de la filière (ou de la propriété du dossier) dans la couche service. Pour la messagerie, un utilisateur ne peut interagir qu'avec ses contacts autorisés par une relation académique réelle.
+    \item \textbf{Sécurité du stockage de fichiers} : dans \code{FileStorageService}, tout chemin est normalisé et vérifié contre le \emph{path traversal} (\code{..}), les chemins absolus, les octets nuls et les liens symboliques. Les PDF sont contrôlés par leur signature binaire \code{\%PDF-}, et les pièces jointes de messagerie sont limitées à \textbf{10 Mo} avec une liste blanche stricte d'extensions (\code{pdf}, \code{png}, \code{jpg}, \code{jpeg}, \code{txt}, \code{doc}, \code{docx}, \code{xls}, \code{xlsx}).
+    \item \textbf{Gestion centralisée des erreurs} : \code{GlobalExceptionHandler} traduit les exceptions métier en codes HTTP cohérents sans divulguer de traces internes.
+\end{itemize}
+
+\section{Internationalisation (i18n), RTL et thèmes visuels}
+Le module \code{frontend/src/i18n/index.ts} orchestre la prise en charge de trois langues :
+\begin{itemize}
+    \item \textbf{Français (\code{fr})} : langue par défaut.
+    \item \textbf{Anglais (\code{en})} et \textbf{Arabe (\code{ar})}.
+\end{itemize}
+La sélection est persistée dans le navigateur (\code{localStorage}, clé \code{stage-ensa-lang}), modifiée instantanément sans rechargement de page, et met à jour dynamiquement les attributs HTML \code{lang} et \code{dir} (\code{rtl} en arabe, \code{ltr} en français et anglais) ainsi que la locale \code{dayjs}. En mode RTL, la barre latérale, les alignements et les styles d'éléments directionnels sont inversés automatiquement et la police \emph{Cairo} est appliquée pour garantir une lisibilité optimale.
+
+Deux thèmes cohérents (\textbf{Clair} et \textbf{Sombre}) partagent une identité minimaliste à dominante neutre et accent unique \textbf{Indigo (\code{\#6366F1})}, contrôlés via un composant unifié (\code{AppearanceControls}) présent à la fois sur la page d'authentification et dans la barre supérieure interne.
+
+\section{Environnement de développement et gestion de versions}
+Le développement s'effectue sous Windows avec JDK 21, Apache Maven 3.9.9, Node.js/npm et MySQL 8.0. Le suivi des versions est assuré par \textbf{Git} et \textbf{GitHub} (dépôt \code{StageENSA}, branche de travail active \code{ui-fixes}), avec exclusion stricte des secrets (\code{.env}), des fichiers téléversés (\code{backend/uploads/}), des dépendances (\code{node\_modules/}) et des répertoires de compilation (\code{target/}, \code{dist/}).
+
+\section{Conclusion du chapitre}
+La combinaison Spring Boot / Spring Security / MySQL côté serveur et React / TypeScript / Mantine / i18next côté client fournit un socle robuste, sécurisé et évolutif. Le chapitre suivant décrit en détail la réalisation effective des différents espaces et modules de la plateforme.
