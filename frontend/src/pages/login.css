@@ -9,7 +9,7 @@
   --bg-elevated: #24252b;
   --bg-inset: #131316;
   --bg-hover: rgba(255, 255, 255, 0.035);
-  --bg-active: rgba(37, 99, 235, 0.18);
+  --bg-active: rgba(99, 102, 241, 0.16);
 
   
   --ink-primary: #f2f2f0;
@@ -18,25 +18,25 @@
   --ink-subtle: #8b8c94;
 
   
-  --accent: #6c8fe0;
-  --accent-hover: #8aa7e8;
-  --accent-muted: #243b6b;
-  --accent-subtle: rgba(74, 108, 198, 0.12);
-  --accent-border: rgba(108, 143, 224, 0.3);
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-muted: #312e81;
+  --accent-subtle: rgba(99, 102, 241, 0.14);
+  --accent-border: rgba(99, 102, 241, 0.34);
   --accent-ink: #ffffff;
   --headline-grad: #f2f2f0;
-  --btn-primary-bg: #2f55a8;
+  --btn-primary-bg: #6366f1;
 
   
   --role-accent: var(--accent);
-  --role-accent-bg: rgba(74, 108, 198, 0.11);
-  --role-accent-border: rgba(108, 143, 224, 0.28);
+  --role-accent-bg: rgba(99, 102, 241, 0.12);
+  --role-accent-border: rgba(99, 102, 241, 0.3);
 
   
   --border-subtle: rgba(255, 255, 255, 0.055);
   --border-hairline: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --border-focus: rgba(37, 99, 235, 0.65);
+  --border-focus: rgba(99, 102, 241, 0.65);
 
   
   --topbar-bg: rgba(15, 15, 17, 0.92);
@@ -48,8 +48,8 @@
   --btn-outline-hover-border: rgba(255, 255, 255, 0.28);
   --btn-success-hover-bg: rgba(74, 210, 149, 0.16);
   --btn-danger-hover-bg: rgba(235, 115, 129, 0.16);
-  --focus-ring: rgba(56, 201, 224, 0.12);
-  --selection-bg: rgba(56, 201, 224, 0.24);
+  --focus-ring: rgba(99, 102, 241, 0.16);
+  --selection-bg: rgba(99, 102, 241, 0.24);
   --backdrop-overlay: rgba(5, 8, 12, 0.76);
   --drawer-overlay: rgba(5, 8, 12, 0.72);
   --skeleton-base: #18191d;
@@ -121,7 +121,7 @@
   
   --cyan: var(--accent);
   --cyan-hover: var(--accent-hover);
-  --cyan-glow: rgba(37, 99, 235, 0.2);
+  --cyan-glow: rgba(99, 102, 241, 0.2);
   --border: var(--border-hairline);
   --text-muted: var(--ink-muted);
   --danger: var(--danger-text);
@@ -136,7 +136,7 @@
   --bg-elevated: #ececf1;
   --bg-inset: #ffffff;
   --bg-hover: rgba(23, 24, 28, 0.045);
-  --bg-active: rgba(37, 99, 235, 0.12);
+  --bg-active: rgba(99, 102, 241, 0.1);
 
   
   --ink-primary: #17181c;
@@ -145,24 +145,24 @@
   --ink-subtle: #66686f;
 
   
-  --accent: #2461e6;
-  --accent-hover: #1d4ed8;
-  --accent-muted: #93c5fd;
-  --accent-subtle: rgba(37, 99, 235, 0.12);
-  --accent-border: rgba(37, 99, 235, 0.35);
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-muted: #c7d2fe;
+  --accent-subtle: rgba(99, 102, 241, 0.1);
+  --accent-border: rgba(99, 102, 241, 0.32);
   --accent-ink: #ffffff;
   --headline-grad: #17181c;
-  --btn-primary-bg: #2563eb;
+  --btn-primary-bg: #6366f1;
 
   --role-accent: var(--accent);
-  --role-accent-bg: rgba(37, 99, 235, 0.12);
-  --role-accent-border: rgba(37, 99, 235, 0.3);
+  --role-accent-bg: rgba(99, 102, 241, 0.1);
+  --role-accent-border: rgba(99, 102, 241, 0.28);
 
   
   --border-subtle: rgba(23, 24, 28, 0.065);
   --border-hairline: rgba(23, 24, 28, 0.11);
   --border-strong: rgba(23, 24, 28, 0.19);
-  --border-focus: rgba(37, 99, 235, 0.6);
+  --border-focus: rgba(99, 102, 241, 0.6);
 
   
   --success-text: #0f7b4f;
@@ -200,8 +200,8 @@
   --btn-outline-hover-border: rgba(15, 23, 42, 0.32);
   --btn-success-hover-bg: rgba(15, 123, 79, 0.14);
   --btn-danger-hover-bg: rgba(184, 45, 64, 0.14);
-  --focus-ring: rgba(8, 124, 145, 0.16);
-  --selection-bg: rgba(8, 124, 145, 0.18);
+  --focus-ring: rgba(99, 102, 241, 0.16);
+  --selection-bg: rgba(99, 102, 241, 0.18);
   --backdrop-overlay: rgba(15, 23, 42, 0.42);
   --drawer-overlay: rgba(15, 23, 42, 0.38);
   --skeleton-base: #e7ecf2;
@@ -218,7 +218,7 @@
   --auth-panel-bg: rgba(255, 255, 255, 0.92);
   --auth-switcher-bg: rgba(255, 255, 255, 0.84);
 
-  --cyan-glow: rgba(8, 124, 145, 0.14);
+  --cyan-glow: rgba(99, 102, 241, 0.14);
 }
 :where(.ol) *, :where(.ol) *::before, :where(.ol) *::after {
   box-sizing: border-box;
@@ -292,16 +292,16 @@
   background: var(--bg-hover);
 }
 .ol .ol-ws-theme-option.ol-active {
-  background: linear-gradient(160deg, rgba(108, 128, 214, 0.22), rgba(74, 102, 190, 0.08));
-  border-color: rgba(140, 156, 232, 0.24);
-  color: #eef1fb;
-  box-shadow: 0 6px 16px -10px rgba(74, 102, 190, 0.45);
+  background: linear-gradient(160deg, rgba(99, 102, 241, 0.22), rgba(79, 70, 229, 0.09));
+  border-color: rgba(129, 140, 248, 0.3);
+  color: #eef2ff;
+  box-shadow: 0 6px 16px -10px rgba(79, 70, 229, 0.45);
 }
 .ol[data-theme='light'] .ol-ws-theme-option.ol-active {
-  background: linear-gradient(160deg, rgba(96, 118, 206, 0.11), rgba(74, 102, 190, 0.05));
-  border-color: rgba(96, 118, 206, 0.24);
-  color: #36458f;
-  box-shadow: 0 6px 16px -12px rgba(74, 102, 190, 0.28);
+  background: linear-gradient(160deg, rgba(99, 102, 241, 0.13), rgba(79, 70, 229, 0.06));
+  border-color: rgba(99, 102, 241, 0.28);
+  color: #3730a3;
+  box-shadow: 0 6px 16px -12px rgba(79, 70, 229, 0.28);
 }
 .ol .ol-ws-theme-option:focus-visible {
   outline: none;
@@ -478,17 +478,17 @@
   background: var(--bg-hover);
 }
 .ol .ol-role-tab.ol-active {
-  background: linear-gradient(160deg, rgba(108, 128, 214, 0.22), rgba(74, 102, 190, 0.08));
-  color: #eef1fb;
-  border-color: rgba(140, 156, 232, 0.24);
-  box-shadow: 0 8px 20px -12px rgba(74, 102, 190, 0.45);
+  background: linear-gradient(160deg, rgba(99, 102, 241, 0.22), rgba(79, 70, 229, 0.09));
+  color: #eef2ff;
+  border-color: rgba(129, 140, 248, 0.3);
+  box-shadow: 0 8px 20px -12px rgba(79, 70, 229, 0.45);
   font-weight: 600;
 }
 .ol[data-theme='light'] .ol-role-tab.ol-active {
-  background: linear-gradient(160deg, rgba(96, 118, 206, 0.11), rgba(74, 102, 190, 0.05));
-  color: #36458f;
-  border-color: rgba(96, 118, 206, 0.24);
-  box-shadow: 0 8px 18px -12px rgba(74, 102, 190, 0.28);
+  background: linear-gradient(160deg, rgba(99, 102, 241, 0.13), rgba(79, 70, 229, 0.06));
+  color: #3730a3;
+  border-color: rgba(99, 102, 241, 0.28);
+  box-shadow: 0 8px 18px -12px rgba(79, 70, 229, 0.28);
 }
 @media (max-width: 1080px) {
 .ol .ol-hero-topbar { flex-wrap: wrap; padding: 12.6px 17.5px; }
@@ -528,7 +528,7 @@
 .ol .ol-btn-primary {
   background: var(--btn-primary-bg);
   color: var(--accent-ink);
-  box-shadow: 0 8px 24px -10px rgba(122, 102, 240, 0.75);
+  box-shadow: 0 8px 24px -10px rgba(99, 102, 241, 0.55);
 }
 .ol .ol-btn-primary:hover:not(:disabled) {
   filter: brightness(1.06);

@@ -1,8 +1,8 @@
 import { createTheme, Button, Card, Drawer, Modal, Table, type MantineColorsTuple } from '@mantine/core';
 
-// Graphite Marine: charcoal grays + marine blue. Index 5/6 carry the accent.
+// Graphite Indigo: charcoal grays + Indigo (#6366F1). Index 5 carries #6366F1.
 const marine: MantineColorsTuple = [
-  '#eff6ff', '#dbeafe', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6', '#2563eb', '#1d4ed8', '#1e40af', '#1e3a8a', '#172554',
+  '#eef2ff', '#e0e7ff', '#c7d2fe', '#a5b4fc', '#818cf8', '#6366f1', '#4f46e5', '#4338ca', '#3730a3', '#312e81', '#1e1b4b',
 ];
 // Legacy slate scale (kept for colour="slate" usages).
 const slate: MantineColorsTuple = [

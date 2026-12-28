@@ -1,5 +1,5 @@
-/* StageENSA — Graphite Marine : charbon, bleu marine, sans partout.
-   Canvas graphite (ou clair assorti), panneaux plats, bordures nettes, accent bleu marine. */
+/* StageENSA — Graphite Indigo : charbon, indigo #6366F1, sans partout.
+   Canvas graphite (ou clair assorti), panneaux plats, bordures nettes, accent indigo. */
 
 :root {
   --serif: 'Manrope Variable', 'Geist Variable', system-ui, sans-serif;
@@ -15,12 +15,12 @@
   --line-strong: #4c4d59;
 
   --ink: #f2f2f0; --ink-2: #cfcfd4; --muted: #9a9aa2; --faint: #8b8c94;
-  --acc: #365fb8; --acc-text: #7b9ce6; --acc-soft: rgba(54, 95, 184, 0.11); --acc-line: rgba(90, 128, 212, 0.32);
-  --acc-solid: #3055a6; --acc-solid-hover: #3862be; --acc-solid-ink: #ffffff;
+  --acc: #6366f1; --acc-text: #818cf8; --acc-soft: rgba(99, 102, 241, 0.14); --acc-line: rgba(99, 102, 241, 0.38);
+  --acc-solid: #6366f1; --acc-solid-hover: #4f46e5; --acc-solid-ink: #ffffff;
 
-  /* Figures band: ivory, first figure in deep slate */
+  /* Figures band: ivory, first figure in indigo */
   --band: #17191d; --band-ink: #e8eaf0; --band-mut: #9aa0ab; --band-line: rgba(232, 234, 240, 0.14);
-  --band-first: #2a4887; --band-first-ink: #ffffff; --band-first-mut: rgba(255, 255, 255, 0.9);
+  --band-first: #4f46e5; --band-first-ink: #ffffff; --band-first-mut: rgba(255, 255, 255, 0.9);
 
   --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
 }
@@ -35,11 +35,11 @@
   --line-strong: #92929d;
 
   --ink: #17181c; --ink-2: #33353d; --muted: #5f626e; --faint: #66686f;
-  --acc: #365fb8; --acc-text: #2f54a3; --acc-soft: rgba(54, 95, 184, 0.07); --acc-line: rgba(54, 95, 184, 0.28);
-  --acc-solid: #3055a6; --acc-solid-hover: #28488e; --acc-solid-ink: #ffffff;
+  --acc: #6366f1; --acc-text: #4f46e5; --acc-soft: rgba(99, 102, 241, 0.09); --acc-line: rgba(99, 102, 241, 0.32);
+  --acc-solid: #6366f1; --acc-solid-hover: #4f46e5; --acc-solid-ink: #ffffff;
 
   --band: #1d1e23; --band-ink: #f2f2ee; --band-mut: #a3a3ad; --band-line: rgba(242, 242, 238, 0.16);
-  --band-first: #2a4887; --band-first-ink: #ffffff; --band-first-mut: rgba(255, 255, 255, 0.9);
+  --band-first: #4f46e5; --band-first-ink: #ffffff; --band-first-mut: rgba(255, 255, 255, 0.9);
 
   --shadow: 0 18px 40px -28px rgba(31, 38, 44, 0.35);
 }
@@ -409,9 +409,9 @@ button.chip:hover, a.chip:hover { border-color: var(--line-strong); color: var(-
   color: var(--ink, #eceefa);
 }
 .seg-opt.active {
-  background: var(--acc-soft, rgba(130, 114, 244, 0.2));
-  color: var(--acc, #a99dff);
-  border-color: var(--acc-line, rgba(169, 157, 255, 0.35));
+  background: var(--acc-soft, rgba(99, 102, 241, 0.14));
+  color: var(--acc-text, #818cf8);
+  border-color: var(--acc-line, rgba(99, 102, 241, 0.35));
 }
 .lang-opt {
   min-width: 30px;
@@ -527,14 +527,14 @@ html[dir='rtl'] .ol[data-theme='light'] .ol-hero-auth-page {
   transition: background 0.14s ease;
 }
 .msg-conv-item:hover {
-  background: rgba(130, 114, 244, 0.08);
+  background: rgba(99, 102, 241, 0.08);
 }
 .msg-conv-item.active {
-  background: rgba(130, 114, 244, 0.15);
-  box-shadow: inset 3px 0 0 var(--acc, #5a7cf0);
+  background: rgba(99, 102, 241, 0.14);
+  box-shadow: inset 3px 0 0 var(--acc, #6366f1);
 }
 html[dir='rtl'] .msg-conv-item.active {
-  box-shadow: inset -3px 0 0 var(--acc, #5a7cf0);
+  box-shadow: inset -3px 0 0 var(--acc, #6366f1);
 }
 .msg-conv-meta {
   flex: 1;
@@ -561,7 +561,7 @@ html[dir='rtl'] .msg-conv-item.active {
   border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
 }
 .msg-bubble.mine {
-  background: linear-gradient(135deg, #2b4a8a, #3a5fa8);
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
   border-color: transparent;
   color: #ffffff;
 }
