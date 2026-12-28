@@ -1,5 +1,6 @@
 import { Activity } from '../ui/dashboard';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert, Button, Card, Checkbox, Drawer, Group, Menu, ActionIcon, Modal, MultiSelect, NumberInput, Select, SimpleGrid, Stack, Text, Badge,
   TextInput, Textarea, Title,
@@ -96,6 +97,7 @@ function OfferForm({ offer, onSaved }: { offer: any; onSaved: () => void }) {
 
 export function CompanyOffers() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const list = useApi<any[]>('/offres/entreprise');
   const candidates = useApi<any[]>('/candidatures/entreprise');
   const [editing, setEditing] = useState<any>(null);
@@ -121,7 +123,7 @@ export function CompanyOffers() {
   const items = grouped(active[2]);
 
   return (
-    <Page title="Vos offres" description={user!.raisonSociale}
+    <Page title={t('company.offersTitle')} description={user!.raisonSociale}
       stats={[
         { label: 'Offres publiées', value: list.data?.filter((o) => o.statut === 'PUBLIEE').length },
         { label: 'En validation', value: list.data?.filter((o) => o.statut === 'EN_ATTENTE').length, hint: 'chez le coordinateur' },
@@ -236,6 +238,7 @@ function Candidate({ id, onChange }: { id: number; onChange: () => void }) {
 const PREVIEW = 3;
 
 export function CompanyApplications() {
+  const { t } = useTranslation();
   const list = useApi<any[]>('/candidatures/entreprise');
   const [open, setOpen] = useState<number | null>(null);
   const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
@@ -255,7 +258,7 @@ export function CompanyApplications() {
     </Card>
   );
   return (
-    <Page title="Candidatures" description="Suivez chaque étudiant, de l'arrivée à la décision."
+    <Page title={t('company.candidatesTitle')} description="Suivez chaque étudiant, de l'arrivée à la décision."
       stats={[
         { label: 'Reçues', value: list.data?.length },
         { label: 'Nouvelles', value: list.data?.filter((c) => c.statut === 'SOUMISE').length },
@@ -380,12 +383,13 @@ function Evaluation({ conventionId }: { conventionId: number }) {
 }
 
 export function CompanyConventions() {
+  const { t } = useTranslation();
   const list = useApi<any[]>('/conventions/entreprise');
   const [complete, setComplete] = useState<any>(null);
   const [follow, setFollow] = useState<any>(null);
   const { run } = useAction();
   return (
-    <Page title="Conventions" description="Vos stagiaires et leurs documents."
+    <Page title={t('company.conventionsTitle')} description="Vos stagiaires et leurs documents."
       stats={[
         { label: 'Conventions', value: list.data?.length },
         { label: 'À compléter', value: list.data?.filter((c) => ['BROUILLON', 'REFUSEE'].includes(c.statut)).length },

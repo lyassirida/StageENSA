@@ -4,10 +4,12 @@ import { Center, Loader } from '@mantine/core';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth';
 import { NotificationProvider } from './notifications';
+import { MessageProvider } from './messages';
 import Shell from './Shell';
 import { Register } from '../pages/auth';
 import { Login } from '../pages/login';
 import { Account, Notifications } from '../pages/account';
+import { Messages } from '../pages/messages';
 import { Applications, Home, Internship, Offers } from '../pages/student';
 import { CompanyApplications, CompanyConventions, CompanyOffers } from '../pages/company';
 import { Juries, Supervision } from '../pages/teacher';
@@ -32,16 +34,19 @@ export default function App() {
   );
   return (
     <NotificationProvider>
-      <Shell>
-        <PdfViewer />
-        <Routes>
-          {Object.entries(ROUTES[user.role]).map(([path, Component]) => <Route key={path} path={path} element={<Component />} />)}
-          <Route path="/notifications" element={<Notifications />} />
-          <Route path="/compte" element={<Account />} />
-          <Route path="/agenda" element={<Agenda />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Shell>
+      <MessageProvider>
+        <Shell>
+          <PdfViewer />
+          <Routes>
+            {Object.entries(ROUTES[user.role]).map(([path, Component]) => <Route key={path} path={path} element={<Component />} />)}
+            <Route path="/messages" element={<Messages />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/compte" element={<Account />} />
+            <Route path="/agenda" element={<Agenda />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Shell>
+      </MessageProvider>
     </NotificationProvider>
   );
 }

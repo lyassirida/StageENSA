@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, Group, SegmentedControl, Stack, Text, Title } from '@mantine/core';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -77,6 +78,7 @@ export default function Agenda() {
   const [all, setAll] = useState(false);
   const [view, setView] = useState('liste');
   const [cal, setCal] = useState(() => dayjs().startOf('month'));
+  const { t } = useTranslation();
   const [sel, setSel] = useState<string | null>(null);
   const reload = () => { setError(undefined); load(user!.role).then(setEvents).catch((e) => setError(e.message)); };
   useEffect(reload, [user]);
@@ -97,7 +99,7 @@ export default function Agenda() {
   const selEvents = selDay ? evOf(selDay) : [];
 
   return (
-    <Page title="Agenda" description="Entretiens, échéances, stages et soutenances réunis."
+    <Page title={t('agenda.title')} description="Entretiens, échéances, stages et soutenances réunis."
       actions={<>
         <SegmentedControl value={view} onChange={(v) => { setView(v); if (v === 'calendrier' && next) setCal(dayjs(next.at).startOf('month')); }} data={[{ value: 'liste', label: 'Liste' }, { value: 'calendrier', label: 'Calendrier' }]} />
         <SegmentedControl value={when} onChange={(v) => { setWhen(v); setAll(false); }} data={[{ value: 'next', label: 'À venir' }, { value: 'past', label: 'Passés' }]} />

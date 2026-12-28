@@ -1,5 +1,6 @@
 import { Activity } from '../ui/dashboard';
 import { useState, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
   Avatar, Badge, Button, Card, Group, Menu, Modal, PasswordInput, Select, SimpleGrid, Stack, Switch, Table, Tabs, Text,
@@ -39,6 +40,7 @@ function usePending() {
 const PALETTE = ['#5b9bd5', '#2fbfa5', '#e0a83e', '#9b7ede', '#e06c8a', '#7fb069'];
 
 export function Overview() {
+  const { t } = useTranslation();
   const [year, setYear] = useState<string | null>(null);
   const dash = useApi(`/coordinateur/dashboard${year ? `?anneeId=${year}` : ''}`);
   const refs = useApi('/public/referentiels');
@@ -58,7 +60,7 @@ export function Overview() {
   const file = (path: string, name: string) => run(() => api.download(`/coordinateur/exports/${path}${suffix}`, name));
 
   return (
-    <Page title="Vue d'ensemble" description={d && `${d.filiere.libelle} · ${d.annee.libelle}`}
+    <Page title={t('coordinator.overviewTitle')} description={d && `${d.filiere.libelle} · ${d.annee.libelle}`}
       actions={<>
         <Select aria-label="Année universitaire" w={160} allowDeselect={false} value={year ?? (d ? String(d.annee.id) : null)} onChange={setYear}
           data={(refs.data?.annees ?? []).map((a: any) => ({ value: String(a.id), label: a.libelle }))} />
@@ -180,6 +182,7 @@ function Decision({ approve, reject, busy, label = 'Approuver' }: { approve: () 
 }
 
 export function Validations() {
+  const { t } = useTranslation();
   const p = usePending();
   const teachers = useApi<any[]>('/coordinateur/enseignants');
   const allOffers = useApi<any[]>('/offres/toutes');
@@ -206,7 +209,7 @@ export function Validations() {
   const loading = p.all.some((x) => x.loading);
 
   return (
-    <Page title="Validations" description="Les demandes qui attendent votre décision."
+    <Page title={t('coordinator.validationsTitle')} description={t('coordinator.validationsDesc')}
       stats={[
         { label: 'Étudiants', value: l.students.length, hint: 'comptes à valider' },
         { label: 'Entreprises', value: l.companies.length, hint: 'comptes à valider' },
@@ -331,13 +334,14 @@ function PlanForm({ defenses, onSaved }: { defenses: any[]; onSaved: () => void 
 }
 
 export function Defenses() {
+  const { t } = useTranslation();
   const list = useApi<any[]>('/soutenances');
   const requests = useApi<any[]>('/soutenances/demandes-modification');
   const [planning, setPlanning] = useState(false);
   const { busy, run } = useAction();
   const waiting = (requests.data ?? []).filter((d) => d.statut === 'EN_ATTENTE');
   return (
-    <Page title="Soutenances" description="Planning, jurys et procès-verbaux."
+    <Page title={t('coordinator.defensesTitle')} description="Planning, jurys et procès-verbaux."
       stats={[
         { label: 'Planifiées', value: list.data?.length },
         { label: 'PV validés', value: list.data?.filter((s) => s.pvValide).length },
@@ -429,6 +433,7 @@ function Parameter({ p, onSaved }: { p: any; onSaved: () => void }) {
 }
 
 export function Admin() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') ?? 'teachers');
   const [role, setRole] = useState('');
   const [adding, setAdding] = useState(false);
@@ -449,7 +454,7 @@ export function Admin() {
   const found = (accounts.data ?? []).filter((c) => !role || c.role === role).filter((c) => `${fullName(c)} ${c.email}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <Page title="Administration" description="Comptes, règles et historique du département."
+    <Page title={t('coordinator.adminTitle')} description="Comptes, règles et historique du département."
       stats={[
         { label: 'Enseignants', value: teachers.data?.length },
         { label: 'Comptes', value: accounts.data?.length },

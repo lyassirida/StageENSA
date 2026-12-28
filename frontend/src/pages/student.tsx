@@ -1,5 +1,6 @@
 import { Activity, type Stat } from '../ui/dashboard';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ActionIcon, Alert, Avatar, Badge, Button, Card, Drawer, FileInput, Group, Pagination, Select, SimpleGrid, Stack, Stepper, Tabs, Text, TextInput,
@@ -18,6 +19,7 @@ const ACTIVE = ['SOUMISE', 'EN_EXAMEN', 'ENTRETIEN'];
 
 export function Home() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const due = useApi('/etudiant/echeances');
   const apps = useApi<any[]>('/candidatures/etudiant');
   const convs = useApi<any[]>('/conventions/etudiant');
@@ -34,7 +36,7 @@ export function Home() {
       : { title: 'Trouvez votre stage', text: 'Parcourez les offres publiées pour votre filière et postulez avec votre CV.', to: '/offres', cta: 'Voir les offres' };
 
   return (
-    <Page title={`Bonjour ${user!.prenom}`} description="Voici où vous en êtes."
+    <Page title={t('student.hello', { name: user!.prenom })} description={t('student.homeDesc')}
       stats={[
         { label: 'Candidatures en cours', value: active, hint: `sur ${due.data?.maxCandidaturesActives ?? '—'} autorisées` },
         { label: 'Candidatures envoyées', value: apps.data?.length ?? 0, hint: 'depuis le début de l\'année' },
@@ -84,6 +86,7 @@ export function Home() {
 }
 
 export function Offers() {
+  const { t } = useTranslation();
   const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
   const { user } = useAuth();
   const storage = `stage-favoris-${user!.id}`;
@@ -109,7 +112,7 @@ export function Offers() {
   const change = (set: (v: string) => void) => (e: { currentTarget: { value: string } }) => { set(e.currentTarget.value); setPage(1); };
 
   return (
-    <Page title="Offres de stage" description="Les offres publiées pour votre filière."
+    <Page title={t('student.offersTitle')} description={t('student.offersDesc')}
       actions={<Button variant={onlyFavorites ? 'filled' : 'default'} leftSection={<IconStar size={16} />} onClick={() => setOnlyFavorites((v) => !v)}>
         Mes favoris ({Object.keys(favorites).length})
       </Button>}
@@ -203,6 +206,7 @@ function Offer({ offer, onApplied }: { offer: any; onApplied: () => void }) {
 }
 
 export function Applications() {
+  const { t } = useTranslation();
   const list = useApi<any[]>('/candidatures/etudiant');
   const [tab, setTab] = useState('all');
   const { busy, run } = useAction();
@@ -210,7 +214,7 @@ export function Applications() {
   const act = async (path: string, ok: string) => { if (await run(() => api.post(path), ok)) list.reload(); };
 
   return (
-    <Page title="Mes candidatures" description="Le parcours de chacune de vos demandes."
+    <Page title={t('student.applicationsTitle')} description="Le parcours de chacune de vos demandes."
       stats={[
         { label: 'Envoyées', value: list.data?.length },
         { label: 'En cours', value: list.data?.filter((c) => ACTIVE.includes(c.statut)).length },
@@ -265,6 +269,7 @@ export function Applications() {
 const STEP: Record<string, number> = { BROUILLON: 0, REFUSEE: 0, A_VALIDER: 1, VALIDEE: 2, SIGNEE: 4 };
 
 export function Internship() {
+  const { t } = useTranslation();
   const list = useApi<any[]>('/conventions/etudiant');
   const c = list.data?.[0];
   const soutenance = useApi(c ? `/soutenances/convention/${c.id}` : null);
@@ -274,7 +279,7 @@ export function Internship() {
   const ev = evaluation.data;
 
   return (
-    <Page title="Mon stage" description="Convention, rapports et soutenance au même endroit.">
+    <Page title={t('student.myStageTitle')} description="Convention, rapports et soutenance au même endroit.">
       <Loading {...list} hasData={!!list.data} retry={list.reload}>
         {!c ? (
           <Card><Empty title="Pas encore de convention" hint="Elle est créée dès que vous confirmez un stage accepté." action={<Button component={Link} to="/candidatures" variant="light" mt="sm">Mes candidatures</Button>} /></Card>

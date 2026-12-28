@@ -1,5 +1,6 @@
 import { Activity } from '../ui/dashboard';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, Drawer, Group, Modal, NumberInput, SimpleGrid, Stack, Text, Textarea, Title } from '@mantine/core';
 import { IconEye, } from '../ui/icons';
 import { api } from '../lib/api';
@@ -13,11 +14,12 @@ const STATUS_HEX: Record<string, string> = { SIGNEE: '#0ca678', VALIDEE: '#1971c
 const rank = (s: string) => ({ SIGNEE: 0, VALIDEE: 1, CONFIRMEE: 2, A_VALIDER: 3, BROUILLON: 4, REFUSEE: 5 } as Record<string, number>)[s] ?? 6;
 
 export function Supervision() {
+  const { t } = useTranslation();
   const list = useApi<any[]>('/conventions/enseignant');
   const [open, setOpen] = useState<any>(null);
   const { run } = useAction();
   return (
-    <Page title="Vos encadrements" description="Les stagiaires que vous suivez cette année."
+    <Page title={t('teacher.supervisionTitle')} description="Les stagiaires que vous suivez cette année."
       stats={[
         { label: 'Stagiaires', value: list.data?.length },
         { label: 'Stages signés', value: list.data?.filter((c) => c.statut === 'SIGNEE').length },
@@ -54,6 +56,7 @@ export function Supervision() {
 }
 
 export function Juries() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const list = useApi<any[]>('/soutenances/enseignant');
   const requests = useApi<any[]>('/soutenances/mes-demandes-modification');
@@ -64,7 +67,7 @@ export function Juries() {
   const [newNote, setNewNote] = useState<number | string>('');
 
   return (
-    <Page title="Vos jurys" description="Saisissez votre note après chaque soutenance."
+    <Page title={t('teacher.juriesTitle')} description="Saisissez votre note après chaque soutenance."
       stats={[
         { label: 'Soutenances', value: list.data?.length },
         { label: 'À noter', value: list.data?.filter((s) => s.jury?.some((j: any) => j.enseignant.id === user!.id && j.note == null)).length },

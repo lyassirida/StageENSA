@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert, Avatar, Badge, Button, Card, Center, Group, Loader, Stack, Table, Text, Textarea, ThemeIcon, Title, FileButton,
 } from '@mantine/core';
@@ -54,7 +55,9 @@ export function Empty({ title, hint, action }: { title: string; hint?: string; a
 }
 
 export function Status({ value }: { value?: string }) {
-  const [label, color] = STATUS[value ?? ''] ?? [value ?? '—', 'gray'];
+  const { t } = useTranslation();
+  const [fallback, color] = STATUS[value ?? ''] ?? [value ?? '—', 'gray'];
+  const label = value ? t(`status.${value}`, { defaultValue: fallback }) : '—';
   return <Badge variant="light" color={color} miw="max-content" style={{ flexShrink: 0 }}>{label}</Badge>;
 }
 
