@@ -1,91 +1,62 @@
 % =============================================================================
 % Page de garde officielle — StageENSA
+% Mise en page académique sobre inspirée du modèle fourni (1 page exacte)
 % =============================================================================
 \begin{titlepage}
 \thispagestyle{empty}
-
-% Bandeau supérieur discret Indigo
-\begin{tikzpicture}[remember picture,overlay]
-  \fill[stageIndigo] (current page.north west) rectangle ([yshift=-8pt]current page.north east);
-  \fill[stageIndigoSoft] ([yshift=-8pt]current page.north west) rectangle ([yshift=-11pt]current page.north east);
-  \fill[stageIndigo] (current page.south west) rectangle ([yshift=6pt]current page.south east);
-\end{tikzpicture}
-
+\setlength{\parskip}{0pt}
 \begin{center}
 
-% En-tête institutionnel à 3 logos équilibrés
-\vspace*{0.2cm}
+% En-tête à 3 logos institutionnels équilibrés (USMS | IID | ENSA Khouribga)
 \begin{tabular}{@{} C{0.31\textwidth} C{0.34\textwidth} C{0.31\textwidth} @{}}
   \stageLogo{logo_usms.png}{1.65cm}{Université Sultan Moulay Slimane} &
-  \stageLogo{logo_ensa_khouribga.png}{1.85cm}{ENSA Khouribga} &
-  \stageLogo{logo_iid.png}{1.65cm}{Filière IID}
+  \stageLogo{logo_iid.png}{1.65cm}{Filière IID} &
+  \stageLogo{logo_ensa_khouribga.png}{1.65cm}{ENSA Khouribga}
 \end{tabular}
 
-\vspace{0.6cm}
-{\small\textsc{\textbf{Université Sultan Moulay Slimane}}}\\[3pt]
-{\small\textsc{École Nationale des Sciences Appliquées de Khouribga}}\\[3pt]
-{\footnotesize\color{stageSlate} Filière : Informatique et Ingénierie de Données (IID) — 4\up{ème} année (2\up{ème} année du cycle ingénieur)}
+\vspace{0.45cm}
+{\color{stageIndigoDark}\rule{\textwidth}{1.5pt}}
 
-\vspace{0.7cm}
-{\color{stageIndigo}\rule{0.78\textwidth}{1pt}}
+\vspace{0.45cm}
+{\large\textsc{Université Sultan Moulay Slimane}}\\[5pt]
+{\large\textsc{École Nationale des Sciences Appliquées de Khouribga}}
 
-\vspace{1.3cm}
-
-% Type de document et module
-\begin{tcolorbox}[
-    colback=stageIndigoSoft,
-    colframe=stageIndigo,
-    boxrule=0.6pt,
-    arc=3pt,
-    width=0.66\textwidth,
-    halign=center,
-    top=6pt,
-    bottom=6pt
-]
-    {\small\bfseries\color{stageIndigoDark}\MakeUppercase{Rapport de Projet — Module JEE}}
-\end{tcolorbox}
-
-\vspace{1.1cm}
-
-% Titre principal
-{\fontsize{34}{38}\selectfont\bfseries\color{stageDark} StageENSA}\\[0.45cm]
-{\Large\bfseries\color{stageSlate} Plateforme Web de Gestion des Stages\\et des Projets de Fin d'Études}
+\vspace{0.45cm}
+{\color{stageIndigoDark}\rule{\textwidth}{1.5pt}}
 
 \vspace{0.9cm}
-{\color{stageIndigo}\rule{0.3\textwidth}{2.2pt}}
+{\large\textbf{Cycle Ingénieur}}\\[5pt]
+{\normalsize Filière : Informatique et Ingénierie de Données (IID)}\\[3pt]
+{\small\color{stageSlate} 4\up{ème} année -- 2\up{ème} année du cycle ingénieur}
 
-\vspace{1.6cm}
+\vspace{0.95cm}
+{\Large\bfseries\color{stageDark}\MakeUppercase{Rapport de Projet --- Module JEE}}
 
-% Auteurs et encadrants en deux colonnes équilibrées
-\begin{minipage}[t]{0.46\textwidth}
-    \raggedright
-    {\footnotesize\bfseries\color{stageIndigoDark}\MakeUppercase{Réalisé par :}}\\[8pt]
-    {\large\bfseries Rida Lyassi}\\[4pt]
-    {\large\bfseries Amine Hachami}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.46\textwidth}
-    \raggedleft
-    {\footnotesize\bfseries\color{stageIndigoDark}\MakeUppercase{Encadré par :}}\\[8pt]
-    {\large\bfseries Mme Nidal Elmaghari}\\[4pt]
-    {\large\bfseries Professeur Noreddine Gherabi}
-\end{minipage}
+\vspace{0.7cm}
+{\color{stageIndigo}\rule{0.52\textwidth}{0.9pt}}
 
-\vfill
+\vspace{0.7cm}
+{\fontsize{24}{29}\selectfont\bfseries\color{stageIndigoDark} StageENSA}\\[0.3cm]
+{\LARGE\bfseries\color{stageIndigoDark} Plateforme Web de Gestion des Stages\\[3pt] et des Projets de Fin d'Études}
 
-% Informations académiques et dates
-{\color{stageBorder}\rule{0.9\textwidth}{0.6pt}}
-\vspace{0.35cm}
+\vspace{0.7cm}
+{\color{stageIndigo}\rule{0.52\textwidth}{0.9pt}}
 
-\begin{tabular}{@{} C{0.48\textwidth} C{0.48\textwidth} @{}}
-    {\footnotesize\color{stageSlate}\textbf{Date de remise :} 04 janvier 2027} &
-    {\footnotesize\color{stageSlate}\textbf{Date de soutenance :} 07 janvier 2027}
+\vspace{1.1cm}
+\begin{tabular}{@{} C{0.46\textwidth} C{0.46\textwidth} @{}}
+  \textbf{Réalisé par :} & \textbf{Encadré par :} \\[7pt]
+  Rida Lyassi & Mme Nidal Elmaghari \\[3pt]
+  Amine Hachami & Professeur Noreddine Gherabi
 \end{tabular}
 
-\vspace{0.25cm}
-{\small\bfseries\color{stageDark} Année universitaire : 2026 -- 2027}
+\vspace{1.0cm}
+{\normalsize Date de remise : 04 janvier 2027 \quad\textbar\quad Date de soutenance : 07 janvier 2027}
 
-\vspace*{0.3cm}
+\vspace{0.7cm}
+{\large\textbf{Année Universitaire : 2026 -- 2027}}
+
+\vfill
+{\color{stageIndigoDark}\rule{\textwidth}{1.5pt}}
+
 \end{center}
 \end{titlepage}
-\clearpage
