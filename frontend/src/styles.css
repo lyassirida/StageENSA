@@ -15,12 +15,12 @@
   --line-strong: #4c4d59;
 
   --ink: #f2f2f0; --ink-2: #cfcfd4; --muted: #9a9aa2; --faint: #8b8c94;
-  --acc: #2563eb; --acc-text: #628ff1; --acc-soft: rgba(37, 99, 235, 0.18); --acc-line: rgba(37, 99, 235, 0.5);
-  --acc-solid: #2563eb; --acc-solid-hover: #2563eb; --acc-solid-ink: #ffffff;
+  --acc: #365fb8; --acc-text: #7b9ce6; --acc-soft: rgba(54, 95, 184, 0.11); --acc-line: rgba(90, 128, 212, 0.32);
+  --acc-solid: #3055a6; --acc-solid-hover: #3862be; --acc-solid-ink: #ffffff;
 
   /* Figures band: ivory, first figure in deep slate */
   --band: #17191d; --band-ink: #e8eaf0; --band-mut: #9aa0ab; --band-line: rgba(232, 234, 240, 0.14);
-  --band-first: #2563eb; --band-first-ink: #ffffff; --band-first-mut: rgba(255, 255, 255, 0.95);
+  --band-first: #2a4887; --band-first-ink: #ffffff; --band-first-mut: rgba(255, 255, 255, 0.9);
 
   --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
 }
@@ -35,11 +35,11 @@
   --line-strong: #92929d;
 
   --ink: #17181c; --ink-2: #33353d; --muted: #5f626e; --faint: #66686f;
-  --acc: #2563eb; --acc-text: #2461e6; --acc-soft: rgba(37, 99, 235, 0.1); --acc-line: rgba(37, 99, 235, 0.4);
-  --acc-solid: #2563eb; --acc-solid-hover: #2055ca; --acc-solid-ink: #ffffff;
+  --acc: #365fb8; --acc-text: #2f54a3; --acc-soft: rgba(54, 95, 184, 0.07); --acc-line: rgba(54, 95, 184, 0.28);
+  --acc-solid: #3055a6; --acc-solid-hover: #28488e; --acc-solid-ink: #ffffff;
 
   --band: #1d1e23; --band-ink: #f2f2ee; --band-mut: #a3a3ad; --band-line: rgba(242, 242, 238, 0.16);
-  --band-first: #2563eb; --band-first-ink: #ffffff; --band-first-mut: rgba(255, 255, 255, 0.95);
+  --band-first: #2a4887; --band-first-ink: #ffffff; --band-first-mut: rgba(255, 255, 255, 0.9);
 
   --shadow: 0 18px 40px -28px rgba(31, 38, 44, 0.35);
 }
@@ -561,7 +561,7 @@ html[dir='rtl'] .msg-conv-item.active {
   border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
 }
 .msg-bubble.mine {
-  background: linear-gradient(135deg, #2f46d8, #4b61e8);
+  background: linear-gradient(135deg, #2b4a8a, #3a5fa8);
   border-color: transparent;
   color: #ffffff;
 }
